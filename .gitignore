@@ -1,0 +1,63 @@
+# Python/cache
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.coverage*
+htmlcov/
+
+# Environments/builds
+.env
+.venv/
+env/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Local notebooks and editor state
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.DS_Store
+
+# Private/generated experiment state
+wandb/
+refine-logs/
+run_notes/
+experiments/checkpoints/
+experiments/experiments/checkpoints/
+experiments/data/
+experiments/prompts*/
+experiments/responses/
+experiments/responses_fixed_v1/
+experiments/responses_old/
+experiments/responses_before/
+experiments/logs/
+scripts/prompts/
+scripts/responses/
+scripts/logs/
+outputs/
+out/
+
+# Large generated graph/data caches. The bundled small/synthetic benchmark_data
+# CSVs and BIF graph sources are tracked; regenerate large artifacts as needed.
+benchmark_data/.cache/
+benchmark_data/graphs/large/
+causal_graphs/confounder_graphs/
+causal_graphs/synthetic_graphs/
+causal_graphs/synthetic_graphs_partial/
+causal_graphs/continuous_graphs/
+causal_graphs/exported_graphs.zip
+
+# Model artifacts
+*.pth
+*.pt
+*.bin
+*.safetensors
+*.tar
+
+# Local vendored training frameworks/caches
+verl/
+unsloth_compiled_cache/

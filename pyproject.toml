@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "causalmix"
+version = "0.1.0"
+description = "Benchmark framework for mixed-information causal discovery."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+keywords = ["causal discovery", "benchmark", "language models", "MICAD"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "numpy",
+  "scipy",
+  "pandas",
+  "matplotlib",
+  "networkx",
+  "pydot",
+  "tqdm",
+  "scikit-learn",
+  "torch",
+  "openai",
+  "tiktoken",
+  "google-genai",
+  "transformers",
+  "accelerate",
+  "sentencepiece",
+  "pgmpy",
+  "causal-learn",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+causalmix-build = "scripts.build_benchmark:main"
+causalmix-run = "scripts.run_benchmark:main"
+causalmix-summarize = "scripts.summarize_benchmark:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+  "benchmark_builder*",
+  "causal_discovery*",
+  "causal_graphs*",
+  "experiments*",
+  "scripts*",
+]
+namespaces = true
+

@@ -1,0 +1,35 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Graph scale and prompt-token burden in \ourframeworkvone.
+Density is $|E|/[d(d-1)]$ for a directed graph with $d$ nodes.
+Tok. mean and Tok. max summarize prompt-token counts for the largest
+data-bearing representation.}
+\label{tab:benchmark_data_summary}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Dataset & Nodes & Edges & Density & Tok. mean & Tok. max \\
+\midrule
+\multicolumn{6}{l}{\textbf{Real reference suite}} \\
+Cancer & 5 & 4 & 0.200 & 14.1K & 84.6K \\
+Earthquake & 5 & 4 & 0.200 & 13.8K & 84.6K \\
+Asia & 8 & 8 & 0.143 & 25.4K & 152.7K \\
+Sachs & 11 & 17 & 0.154 & 62.7K & 232.2K \\
+Child & 20 & 25 & 0.066 & 193.0K & 541.3K \\
+Alarm & 37 & 46 & 0.035 & 433.7K & 1.4M \\
+\midrule
+\multicolumn{6}{l}{\textbf{Synthetic topology suite}} \\
+Chain & 25 & 24 & 0.040 & 137.1K & 781.4K \\
+Collider & 25 & 24 & 0.040 & 137.1K & 781.4K \\
+Bidiag & 25 & 47 & 0.078 & 137.1K & 781.4K \\
+Jungle & 25 & 46 & 0.077 & 137.1K & 781.4K \\
+Random & 25 & 96 & 0.160 & 137.1K & 781.4K \\
+Full & 25 & 300 & 0.500 & 137.1K & 781.4K \\
+\midrule
+\multicolumn{6}{l}{\textbf{Large challenge suite}} \\
+Diabetes & 413 & 602 & 0.004 & 60.2M & 336.8M \\
+Pigs & 441 & 592 & 0.003 & 46.5M & 126.1M \\
+\bottomrule
+\end{tabular}
+\end{table}

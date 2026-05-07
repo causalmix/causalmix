@@ -1,0 +1,3 @@
+dataset,prompt_style,model,obs_n,int_n,real_f1,anonymized_f1,names_only_f1,real_minus_anonymized,real_minus_names_only,anonymized_minus_names_only
+sachs,names_only,None,0,0,,,0.5,,,
+sachs,summary,None,1000,0,0.5833333333333334,,,,,

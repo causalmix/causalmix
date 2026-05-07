@@ -1,0 +1,24 @@
+name: causalmix
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - networkx
+  - pydot
+  - tqdm
+  - graphviz
+  - notebook
+  - ipywidgets
+  - pip
+  - pip:
+    - torch
+    - torchvision
+    - torchaudio
+    - gdown
+    - lark==1.2.2
+    - setuptools>=77.0.3,<80
+    - vllm==0.11.0

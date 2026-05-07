@@ -1,0 +1,6 @@
+dataset,system,system_kind,prompt_style,naming_regime,obs_n,int_n,n_seeds,f1_mean,f1_std,shd_mean,shd_std,acc_mean,acc_std
+sachs,CausalLLMData,baseline,summary,real,1000,0,5,0.4037975817286162,0.0,17.6,0.0,0.8400000000000001,0.0
+sachs,CausalLLMPrompt,baseline,names_only,names_only,0,0,5,0.4166666666666667,0.0,14.0,0.0,0.8727272727272727,0.0
+sachs,JiralerspongBFS,baseline,summary,real,1000,0,5,0.4,0.0,15.0,0.0,0.8636363636363636,0.0
+sachs,JiralerspongPairwise,baseline,summary,real,1000,0,5,0.2608695652173913,0.0,17.0,0.0,0.8454545454545455,0.0
+sachs,TakayamaSCP,baseline,summary,real,1000,0,5,0.6399999999999999,0.0,9.0,0.0,0.9181818181818182,0.0

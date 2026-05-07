@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: "CausalMix: Defining and Benchmarking Mixed-Information Causal Discovery"
+message: "If you use this benchmark, please cite the anonymous submission and the ENCO work for the inherited baseline/data-generation utilities."
+type: software
+authors:
+  - name: "Anonymous Authors"
+version: 0.1.0
+license: BSD-2-Clause
+repository-code: "anonymous"

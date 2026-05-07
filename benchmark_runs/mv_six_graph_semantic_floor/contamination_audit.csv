@@ -1,0 +1,7 @@
+dataset,prompt_style,model,obs_n,int_n,real_f1,anonymized_f1,names_only_f1,real_minus_anonymized,real_minus_names_only,anonymized_minus_names_only
+alarm,names_only,gpt-5-mini,0,0,,,,,,
+asia,names_only,gpt-5-mini,0,0,,,1.0,,,
+cancer,names_only,gpt-5-mini,0,0,,,1.0,,,
+child,names_only,gpt-5-mini,0,0,,,,,,
+earthquake,names_only,gpt-5-mini,0,0,,,1.0,,,
+sachs,names_only,gpt-5-mini,0,0,,,0.5,,,
