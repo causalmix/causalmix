@@ -33,7 +33,7 @@ This repository is prepared for anonymous review.
 Run:
 
 ```bash
-rg -n "/home/|/scratch/|/work/|/u/|@.*\\.edu|affiliation|institution|hosted-dataset-name" . \
+rg -n "(/h[o]me/|/Us[e]rs/|/scr[a]tch/|/w[o]rk/|@.*[.]edu|affiliation|institution|hosted-dataset-name)" . \
   --glob '!docs/anonymization.md'
 ```
 

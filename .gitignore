@@ -24,14 +24,12 @@ dist/
 
 # Private/generated experiment state
 wandb/
-refine-logs/
 run_notes/
 experiments/checkpoints/
 experiments/experiments/checkpoints/
 experiments/data/
 experiments/prompts*/
 experiments/responses/
-experiments/responses_fixed_v1/
 experiments/responses_old/
 experiments/responses_before/
 experiments/logs/
