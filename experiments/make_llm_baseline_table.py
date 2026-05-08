@@ -749,8 +749,7 @@ def main() -> int:
             if matched_rows > 0:
                 extra = (
                     " Found matching summary rows, but none have non-null evaluation metrics.\n"
-                    "Rebuild the summary table first, e.g.:\n"
-                    "  python scripts/run_cd_eval_pipeline.py --dataset sachs --steps analyze"
+                    "Regenerate response summaries first, then rerun the table builder."
                 )
             raise FileNotFoundError(
                 f"No evaluated rows found in {summary_csv} "

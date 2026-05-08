@@ -1,9 +1,9 @@
 # Figure Scripts
 
 Use `scripts/plot_figures.py` as the top-level entrypoint for paper and
-diagnostic plotting. The older scripts remain runnable directly, but new
-commands should go through the dispatcher so figure workflows have one obvious
-front door.
+diagnostic plotting. The underlying plotting modules remain runnable directly,
+but new commands should go through the dispatcher so figure workflows have one
+obvious front door.
 
 ## Commands
 
@@ -37,12 +37,11 @@ work.
 - `outputs/figures/`: regenerated analysis and diagnostic figures.
 - `paper_figures/`: curated final figures copied into manuscripts.
 
-The current legacy plotting files that were removed from the active script
-surface were scratch or superseded workflows:
+Scratch or superseded plotting workflows are intentionally not part of this
+release:
 
 - `scripts/plot_micad_main_results.py`
 - `scripts/rank_models.py`
 - `scripts/clean_summary.ipynb`
 - `notebooks/collect_micad_eval_results.ipynb`
 - `experiments/sachs_paper_plots_tables.ipynb`
-

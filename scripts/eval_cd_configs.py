@@ -1205,7 +1205,7 @@ def main() -> None:
     ap.add_argument("--bif-file", required=True)
     ap.add_argument("--num-prompts", type=int, default=5)
     ap.add_argument("--seed", type=int, default=42)
-    # default=[] to avoid duplication when this script is called by run_cd_eval_pipeline.py
+    # default=[] so repeated flags extend cleanly without duplicating the default.
     ap.add_argument("--shuffles-per-graph", type=int, action="append", default=[])
     ap.add_argument(
         "--responses-root",

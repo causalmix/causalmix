@@ -2,8 +2,8 @@
 
 This directory freezes the benchmark slices used by the anonymous artifact paper.
 
-`paper_slices/` is now a compatibility layer over the general config-driven benchmark framework in
-`benchmark_specs/`.
+`paper_slices/` provides frozen paper-facing configs on top of the general
+config-driven benchmark framework in `benchmark_specs/`.
 
 Each JSON file defines one tightly scoped benchmark slice. A slice is small on purpose:
 

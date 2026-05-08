@@ -1543,8 +1543,8 @@ def main():
         "--summary-columns-only",
         action="store_true",
         help=(
-            "Fast mode for run_cd_eval_pipeline: compute only metrics needed for the "
-            "final eval_summary.csv/cache, skipping consensus/Brier/probability-plot artifacts."
+            "Fast summary mode: compute only metrics needed for eval_summary.csv/cache, "
+            "skipping consensus/Brier/probability-plot artifacts."
         ),
     )
     ap.add_argument("--tau", type=float, default=0.7,

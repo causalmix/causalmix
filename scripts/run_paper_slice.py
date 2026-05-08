@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compatibility wrapper for the older paper_slices workflow."""
+"""Run one frozen paper slice via the benchmark runner."""
 
 from __future__ import annotations
 
