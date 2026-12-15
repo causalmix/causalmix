@@ -25,6 +25,13 @@ td,th{padding:10px 5px;border-bottom:1px solid #e1e7e4}th{font-size:13px;color:#
 .bar{display:inline-block;width:55%;margin-right:8%;height:9px;background:#edf1ee;border-radius:8px}.bar i{display:block;background:#0c8172;border-radius:8px;height:100%}
 footer{padding:28px 0 50px;color:#476562;font-size:14px}.buttons{gap:7px}
 @media(max-width:740px){.grid{grid-template-columns:1fr;gap:10px}article,.board{padding:14px}.line{gap:7px}header,nav{gap:10px}.bar{display:none}td{font-size:13px}.metrics{font-size:12px}.metrics b{font-size:22px}h2{font-size:27px}button{font-size:13px;padding:8px}}
+#scope,#graphs{font-size:14px;max-width:none}
+.board table{table-layout:fixed}
+.board th:nth-child(2){width:30%}
+.rank{display:inline-block;min-width:2em;color:#537270;font-size:13px}
+.partial td{border-top:2px dashed #b4c5c0;color:#526662}
+.partial i{background:#748c8a}
+@media(max-width:740px){.board th:nth-child(2){width:21%}td,th{padding:9px 2px}th{font-size:11px;overflow-wrap:anywhere}.rank{display:block}}
 </style></head>
 <body><main>
 <header><b>CausalMix</b><nav><a href="#results">Leaderboard</a><a href="https://github.com/causalmix/causalmix/tree/v1" target="_blank" rel="noopener">Code ↗</a><a href="https://github.com/causalmix/causalmix/blob/v1/SUBMISSIONS.md" target="_blank" rel="noopener">Submit results ↗</a></nav></header>
@@ -39,9 +46,12 @@ footer{padding:28px 0 50px;color:#476562;font-size:14px}.buttons{gap:7px}
 <p id="note" aria-live="polite"></p></article>
 <section id="results"><div class="kicker">31 graph pairs / 558 evaluation cases</div>
 <h2>Reference leaderboard</h2>
-<p>Compare methods on the same graphs. Each graph receives equal weight. Higher directed F₁ means more accurate recovery of directed edges.</p>
-<div class="board"><div class="line buttons" id="tabs"><button>Paper · 8 graphs</button><button>Paper · 21 graphs</button><button>Lite · 5 pairs</button></div>
-<p id="desc"></p><table><thead><tr><th>Method</th><th>Directed F₁</th><th>Valid LLM outputs</th></tr></thead><tbody></tbody></table>
+<p>Each graph carries equal weight. All comparisons use 500 observations and 32 interventional samples per target.</p>
+<div class="board"><div class="line buttons" id="tabs" role="group" aria-label="Graph set">
+<button>CausalMix-Lite · 5</button><button>Shared context · 8</button><button>Full budget · 21</button><button>Adaptation · 5</button></div>
+<p id="desc" aria-live="polite"></p>
+<details><summary>Which graphs?</summary><p id="graphs"></p></details>
+<table aria-describedby="desc"><thead><tr id="headers"></tr></thead><tbody></tbody></table>
 <p id="scope"></p></div></section>
 <footer>Yuen Chen · Hari Sundaram · Han Zhao<br>
 <a href="https://github.com/causalmix/causalmix/blob/v1/TUTORIAL.md" target="_blank" rel="noopener">Evaluation tutorial</a> ·
@@ -76,10 +86,44 @@ document.querySelectorAll('[data-mask]').forEach(b=>b.onclick=()=>draw(Number(b.
 $('anon').onclick=()=>{anon=!anon;draw(mask)};
 function board(i){
  document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
- $('desc').textContent=['Eight graphs that fit all seven LLMs at the full budget.','The 21 graphs that fit both commercial models at the full budget.','HC-BIC on the same five Lite systems before and after edits. These rows describe two conditions.'][i];
- $('scope').textContent='500 observations and 32 interventions per target. '+(i===2?'One statistical fit per graph and condition. Lite uses frozen v1 inputs.':'Archived paper inputs with original labels. Display precision varies by model. Each LLM has three responses per graph. Invalid outputs score zero. GIES uses numerical data alone.');
- const body=document.querySelector('tbody');body.replaceChildren();
- boards[i].forEach(([name,value,valid])=>{let row=body.insertRow();row.insertCell().textContent=name;const cell=row.insertCell(),bar=document.createElement('span');bar.className='bar';bar.append(document.createElement('i'));bar.firstChild.style.width=value*100+'%';cell.append(bar,(value*100).toFixed(2)+'%');row.insertCell().textContent=valid||'—'});
+ const {graphs,rows,nonconverged}=boards[i], size=graphs.length, edits=i===3;
+ $('graphs').textContent=graphs.join(' · ');
+ $('desc').textContent=[
+  'Five original Lite graphs. Compare seven LLMs and four data-only methods.',
+  'Eight graphs whose full tables fit every LLM’s context window.',
+  'The 21 graphs whose full tables fit both commercial LLMs. Only methods with complete coverage receive a rank.',
+  'HC-BIC on the five modified Lite graphs. Only HC-BIC has verified results for these edits.'
+ ][i];
+ const header=$('headers'),body=document.querySelector('tbody');
+ header.replaceChildren();body.replaceChildren();
+ for(const label of edits?['Metric','HC-BIC']:['Method','Directed F₁ ↑','Graphs','Valid LLM outputs']){
+  const th=document.createElement('th');th.textContent=label;th.scope='col';header.append(th);
+ }
+ const percent=v=>(v*100).toFixed(2)+'%';
+ if(edits){
+  ['New edges recovered ↑','Removed edges still predicted ↓','Unchanged edges recovered ↑','Directed F₁ ↑'].forEach((label,j)=>{
+   const row=body.insertRow();row.insertCell().textContent=label;
+   row.insertCell().textContent=percent(rows[0][[2,3,4,1][j]]);
+  });
+  $('scope').textContent='One fit per modified graph with the original labels. The first three metrics measure how predictions follow each edit. Directed F₁ measures recovery of the entire modified graph.';
+  return;
+ }
+ let rank=0, previous;
+ rows.forEach(([name,value,valid,count],j)=>{
+  const row=body.insertRow(),partial=count!==size,score=percent(value);
+  if(score!==previous)rank=j+1;
+  previous=score;
+  if(partial)row.className='partial';
+  const num=document.createElement('span');num.className='rank';num.textContent=partial?'NR':rank;
+  row.insertCell().append(num,name);
+  const cell=row.insertCell(),bar=document.createElement('span');bar.className='bar';
+  bar.append(document.createElement('i'));bar.firstChild.style.width=value*100+'%';cell.append(bar,score);
+  row.insertCell().textContent=count+'/'+size;row.insertCell().textContent=valid||'—';
+ });
+ const enco=rows.find(r=>r[0]==='ENCO')[3];
+ $('scope').textContent='Archived paper results with original labels and raw tables. Each LLM produced three responses per graph. Invalid outputs score zero. A dash marks data-only methods. '+(i?'Numerical precision varies by model. ':'')+
+  'ENCO reached its training limit without convergence on '+nonconverged+' of '+enco+' scored graphs.'+
+  (enco<size?' ENCO diverged on three graphs. Its mean excludes those graphs and is unranked (NR).':'');
 }
 document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>board(i));
 board(0);draw(mask);
