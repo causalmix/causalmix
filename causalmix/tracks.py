@@ -24,5 +24,9 @@ def summarize(track, cases, result):
     world = 'modified' if track=='adaptation' else 'original'
     metric = 'introduced_recall' if track=='adaptation' else 'directed_f1'
     condition = next(c.condition for c in cases if c.world==world)
-    return dict(task_id=track, metric=metric, value=100*result['conditions'][condition][metric],
+    coverage = {}
+    if track=='full':
+        coverage = dict(graphs_processed=len(cases)-result['context_exceeded_cases'],
+                        graphs_total=len(cases))
+    return dict(**coverage, task_id=track, metric=metric, value=100*result['conditions'][condition][metric],
                 unit='percent', condition=condition)

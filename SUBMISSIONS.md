@@ -9,7 +9,10 @@ without downloading any inputs.
 
 Every case uses 500 observations and 32 interventions per variable.
 The commands select the cases within the indicated Hub configuration.
-The default is original labels with raw tables on original graphs.
+The primary track is `full`. It averages directed F1 over 31 original graphs
+with original labels and raw tables. Keep the input budget fixed. A prompt
+exceeding the available context scores zero. Report graphs processed out of 31
+and valid outputs among generated responses separately.
 
 | Task ID | Cases | Inputs | Score (%) |
 |---|---:|---|---|
@@ -32,13 +35,13 @@ maximize recall while producing an unusable graph.
 
 ```bash
 DATA=../causalmixv1
-python -m causalmix.evaluate "$DATA" --track lite > cases.jsonl
+python -m causalmix.evaluate "$DATA" --track full > cases.jsonl
 # Run your method on the listed IDs using the tutorial's prediction format.
-python -m causalmix.evaluate "$DATA" predictions.jsonl --track lite --replicates 3 > results.json
+python -m causalmix.evaluate "$DATA" predictions.jsonl --track full --replicates 3 > results.json
 ```
 
 In Python, use `from causalmix.tracks import select` and iterate over
-`select(suite, "lite")` in place of the tutorial's two-world case selection.
+`select(suite, "full")` in place of the tutorial's two-world case selection.
 Produce one JSON object per case and replicate with `case_id`, `replicate`
 (1-based) and `prediction`. Send only the prompt messages and response schema
 to the model. For adaptation, use independent conversations and pair runs by
@@ -47,7 +50,12 @@ predictions out of inputs. Disclose any tools or external data.
 
 Use three independent responses for stochastic systems or one run for a
 deterministic estimator. A captured malformed response scores zero F1.
-Use JSON null for an unparseable response. Report skipped cases separately.
+Use JSON null for an unparseable response. If the complete prompt plus
+reserved output exceeds context, record `"status": "CTX", "prediction": null`
+with the case ID and each scheduled replicate. Report the tokenizer, prompt
+length and reserved output for each overflow. Do not substitute fewer samples.
+The evaluator counts these cases separately from invalid outputs. Leave
+unrelated missing attempts unsubmitted and report them separately.
 Partial coverage is welcome as a diagnostic but ineligible for a track score.
 The evaluator requires every attempt and rejects duplicate IDs. Average
 replicates within graph and weight graphs equally. The leaderboard field

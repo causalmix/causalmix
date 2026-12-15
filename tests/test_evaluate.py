@@ -36,6 +36,19 @@ class Evaluation(unittest.TestCase):
                           prediction=report(NODES, c.target()['directed_edges'], 'test'))
                      for c in self.cases]
 
+    def test_context_counts_as_zero(self):
+        row = self.rows[0]
+        ctx = dict(row, prediction=None, status='CTX')
+        result = evaluate(self.cases, [ctx, self.rows[1]])
+        self.assertEqual(result['conditions'][self.cases[0].condition]['directed_f1'], 0)
+        self.assertEqual(result['context_exceeded_cases'], 1)
+        self.assertEqual(result['invalid'], 0)
+        for bad in [dict(row, status='CTX'), dict(ctx, status='skipped')]:
+            with self.assertRaises(ValueError):
+                evaluate(self.cases[:1], [bad])
+        with self.assertRaisesRegex(ValueError, 'across replicates'):
+            evaluate(self.cases[:1], [ctx, dict(row, replicate=2)], 2)
+
     def test_indexes(self):
         self.assertEqual(len(list(self.suite.cases())), 4)
         self.assertEqual(next(self.suite.cases(arm='names')).id, 'asia/original/original/names/none/raw')

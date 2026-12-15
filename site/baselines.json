@@ -1,4 +1,59 @@
 {
+  "overall": {
+    "graphs": [
+      "alarm",
+      "andes",
+      "arth150",
+      "asia",
+      "barley",
+      "cancer",
+      "child",
+      "diabetes",
+      "earthquake",
+      "ecoli70",
+      "hailfinder",
+      "healthcare",
+      "hepar2",
+      "insurance",
+      "link",
+      "magic-irri",
+      "magic-niab",
+      "mehra-original",
+      "mildew",
+      "munin",
+      "munin1",
+      "munin2",
+      "munin3",
+      "munin4",
+      "pathfinder",
+      "pigs",
+      "sachs",
+      "sangiovese",
+      "survey",
+      "water",
+      "win95pts"
+    ],
+    "methods": {
+      "GIES": {
+        "directed_f1": 0.5948224641069738,
+        "graphs": 31
+      },
+      "HC-BIC": {
+        "directed_f1": 0.5755808575119156,
+        "graphs": 31
+      },
+      "TabCausal": {
+        "directed_f1": 0.5371935878941653,
+        "graphs": 31
+      },
+      "ENCO": {
+        "directed_f1": 0.5822258499564953,
+        "graphs": 22
+      }
+    },
+    "failed": 6,
+    "nonconverged": 20
+  },
   "lite": {
     "graphs": [
       "asia",

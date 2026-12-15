@@ -54,8 +54,10 @@ def evaluate(cases, rows, replicates=1):
         raise ValueError('No cases selected')
 
     results = {}
+    context = {}
     for i, row in enumerate(rows, 1):
-        if not isinstance(row, dict) or set(row) != {'case_id', 'replicate', 'prediction'}:
+        fields = {'case_id', 'replicate', 'prediction'}
+        if not isinstance(row, dict) or set(row) not in (fields, fields | {'status'}):
             raise ValueError(f'Row {i}: expected case_id, replicate and prediction')
         name, rep, pred = row['case_id'], row['replicate'], row['prediction']
         if not isinstance(name, str) or name not in selected:
@@ -66,6 +68,11 @@ def evaluate(cases, rows, replicates=1):
             raise ValueError(f'Row {i}: duplicate {name} replicate {rep}')
         if pred is not None and not isinstance(pred, dict):
             raise ValueError(f'Row {i}: prediction must be an object or null')
+        if 'status' in row:
+            if row['status'] != 'CTX' or pred is not None:
+                raise ValueError(f'Row {i}: CTX requires a null prediction')
+        if context.setdefault(name, 'status' in row) != ('status' in row):
+            raise ValueError('Context status must match across replicates')
         case = selected[name]
         result = case.score(pred)
         if case.regime == 'combined' and case.encoding == 'raw':
@@ -100,7 +107,9 @@ def evaluate(cases, rows, replicates=1):
                            **_macro(records)) for name, records in groups.items()}
 
     return dict(cases=len(selected), attempts=len(results),
-                invalid=sum(not result['valid'] for result in results.values()),
+                context_exceeded_cases=sum(context.values()),
+                invalid=sum(not context[name] and not result['valid']
+                            for (name, _), result in results.items()),
                 conditions=summarize(conditions), modified_minus_original=summarize(paired))
 
 

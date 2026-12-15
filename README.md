@@ -10,6 +10,11 @@ Use CausalMix to compare causal graph predictions with and without sample rows, 
 
 Original software uses [MIT](LICENSE). Original documentation uses [CC BY 4.0](LICENSE-DOCS). See [third-party notices](THIRD_PARTY.md) and [how to contribute](CONTRIBUTING.md).
 
+The primary score is **mean directed F1 across 31 original graphs** at
+(500, 32) with raw tables. A prompt exceeding the context window scores
+zero. Report the number of graphs processed alongside the score.
+See [submission instructions](SUBMISSIONS.md) for the full track.
+
 ## Start with Lite
 
 [Run the interactive tutorial](TUTORIAL.md) with the standalone

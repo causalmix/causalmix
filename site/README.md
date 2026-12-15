@@ -9,7 +9,12 @@ benchmark. All 128 edge selections are scored by the Python evaluator.
 The results page is curated. Follow [the submission guide](../SUBMISSIONS.md)
 to propose an additional result.
 
-The default view compares the five original Lite graphs. Shared context and
+The default view averages directed F1 across 31 original graphs. It assigns
+zero to context overflows. The ten graphs with reduced paper budgets exceeded
+the full raw prompt limit. Only full-budget responses enter the numerator.
+Validity uses generated responses only. The overall GIES aggregate uses
+multinomial scores for 15 graphs and Gaussian scores elsewhere, following the
+paper's size comparison. Lite compares five original graphs. Shared context and
 Full budget use the intersections of complete (500, 32) records across seven
 LLMs and two commercial LLMs, respectively. Scores come from the paper archive.
 GIES uses the paper's final scores. The bundled baselines.json supplies

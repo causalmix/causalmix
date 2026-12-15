@@ -48,7 +48,7 @@ footer{padding:28px 0 50px;color:#476562;font-size:14px}.buttons{gap:7px}
 <h2>Reference leaderboard</h2>
 <p>Each graph carries equal weight. All comparisons use 500 observations and 32 interventional samples per target.</p>
 <div class="board"><div class="line buttons" id="tabs" role="group" aria-label="Graph set">
-<button>CausalMix-Lite · 5</button><button>Shared context · 8</button><button>Full budget · 21</button><button>Adaptation · 5</button></div>
+<button>Overall · 31</button><button>CausalMix-Lite · 5</button><button>Shared context · 8</button><button>Commercial context · 21</button><button>Adaptation · 5</button></div>
 <p id="desc" aria-live="polite"></p>
 <details><summary>Which graphs?</summary><p id="graphs"></p></details>
 <table aria-describedby="desc"><thead><tr id="headers"></tr></thead><tbody></tbody></table>
@@ -86,9 +86,10 @@ document.querySelectorAll('[data-mask]').forEach(b=>b.onclick=()=>draw(Number(b.
 $('anon').onclick=()=>{anon=!anon;draw(mask)};
 function board(i){
  document.querySelectorAll('#tabs button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
- const {graphs,rows,nonconverged}=boards[i], size=graphs.length, edits=i===3;
+ const {graphs,rows,nonconverged}=boards[i], size=graphs.length, edits=i===4;
  $('graphs').textContent=graphs.join(' · ');
  $('desc').textContent=[
+  'Mean directed F₁ across 31 graphs. A graph scores zero if its full raw table exceeds the model’s context window. Every graph counts equally.',
   'Five original Lite graphs. Compare seven LLMs and four data-only methods.',
   'Eight graphs whose full tables fit every LLM’s context window.',
   'The 21 graphs whose full tables fit both commercial LLMs. Only methods with complete coverage receive a rank.',
@@ -96,7 +97,7 @@ function board(i){
  ][i];
  const header=$('headers'),body=document.querySelector('tbody');
  header.replaceChildren();body.replaceChildren();
- for(const label of edits?['Metric','HC-BIC']:['Method','Directed F₁ ↑','Graphs','Valid LLM outputs']){
+ for(const label of edits?['Metric','HC-BIC']:['Method','Directed F₁ ↑',i===0?'Graphs processed':'Graphs','Valid LLM outputs']){
   const th=document.createElement('th');th.textContent=label;th.scope='col';header.append(th);
  }
  const percent=v=>(v*100).toFixed(2)+'%';
@@ -109,7 +110,7 @@ function board(i){
   return;
  }
  let rank=0, previous;
- rows.forEach(([name,value,valid,count],j)=>{
+ rows.forEach(([name,value,valid,count,processed=count],j)=>{
   const row=body.insertRow(),partial=count!==size,score=percent(value);
   if(score!==previous)rank=j+1;
   previous=score;
@@ -118,12 +119,12 @@ function board(i){
   row.insertCell().append(num,name);
   const cell=row.insertCell(),bar=document.createElement('span');bar.className='bar';
   bar.append(document.createElement('i'));bar.firstChild.style.width=value*100+'%';cell.append(bar,score);
-  row.insertCell().textContent=count+'/'+size;row.insertCell().textContent=valid||'—';
+  row.insertCell().textContent=processed+'/'+size;row.insertCell().textContent=valid||'—';
  });
  const enco=rows.find(r=>r[0]==='ENCO')[3];
- $('scope').textContent='Archived paper results with original labels and raw tables. Each LLM produced three responses per graph. Invalid outputs score zero. A dash marks data-only methods. '+(i?'Numerical precision varies by model. ':'')+
+ $('scope').textContent='Original labels and raw tables from the paper archive. Validity counts cover three responses per processed graph. Invalid outputs score zero. A dash marks data-only methods. '+(i!==1?'Numerical precision varies by model. ':'')+(i===0?'Reduced-budget scores are excluded. ':'')+
   'ENCO reached its training limit without convergence on '+nonconverged+' of '+enco+' scored graphs.'+
-  (enco<size?' ENCO diverged on three graphs. Its mean excludes those graphs and is unranked (NR).':'');
+  (enco<size?' ENCO is unranked (NR). Its mean covers only completed graphs. '+boards[i].failed+' fits failed.'+(i===0?' Three graphs lack final results.':''):'');
 }
 document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>board(i));
 board(0);draw(mask);

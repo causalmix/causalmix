@@ -64,7 +64,11 @@ python -m causalmix.evaluate "$DATA" predictions.jsonl --lite --labels original 
 ```
 
 Missing, duplicate and unselected attempts invalidate the submission.
-Preselect a common graph set when context limits prevent full coverage.
+For the [primary track](SUBMISSIONS.md), keep 31 graphs and use
+`--track full` instead of the Lite filters. Record a context overflow with
+`"status": "CTX", "prediction": null` for each scheduled replicate.
+Each overflow contributes zero to the 31-graph mean. Smaller shared sets
+are useful for additional comparisons.
 For a custom set, pass the filtered cases to `causalmix.evaluate.evaluate`
 and publish the selected IDs, excluded graphs and reasons with the results.
 An unattempted case is missing. A captured invalid response scores as an
