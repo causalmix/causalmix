@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite the CausalMix manuscript and record the release revision used."
 type: software
 title: "CausalMix"
-version: "1.0.0rc9"
+version: "1.0.0rc10"
 authors:
   - family-names: Chen
     given-names: Yuen

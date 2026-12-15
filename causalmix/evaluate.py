@@ -6,6 +6,7 @@ from statistics import mean
 
 from . import Suite, score
 from .benchmark import CONDITION
+from . import tracks
 
 
 def _changes(prediction, valid, original, modified):
@@ -129,6 +130,7 @@ def main():
     parser.add_argument('dataset')
     parser.add_argument('submission', nargs='?', help='JSONL file, omit to list case IDs')
     parser.add_argument('--replicates', type=int, default=1)
+    parser.add_argument('--track', choices=tracks.TRACKS)
     parser.add_argument('--lite', action='store_true')
     for key in ('graph', *CONDITION):
         parser.add_argument('--' + key)
@@ -136,13 +138,19 @@ def main():
     submission = args.pop('submission')
     replicates = args.pop('replicates')
     try:
-        cases = Suite(args.pop('dataset')).cases(**args)
+        suite = Suite(args.pop('dataset'))
+        track = args.pop('track')
+        if track and any(v is not None and v is not False for v in args.values()):
+            parser.error('--track cannot be combined with case filters')
+        cases = tracks.select(suite, track) if track else suite.cases(**args)
         if submission is None:
             for case in cases:
                 print(json.dumps(dict(case_id=case.id, N=case.N, M=case.M)))
         else:
             with open(submission, encoding='utf-8') as stream:
                 result = evaluate(cases, read_jsonl(stream), replicates)
+            if track:
+                result['leaderboard'] = tracks.summarize(track, cases, result)
             print(json.dumps(result, allow_nan=False))
     except (ValueError, OSError) as exc:
         parser.error(str(exc))

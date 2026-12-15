@@ -2,6 +2,8 @@
 
 [Dataset on Hugging Face](https://huggingface.co/datasets/chenyuen0103/causalmixv1) · [Tutorial](TUTORIAL.md) · [Citation](CITATION.cff)
 
+[Interactive demo and leaderboard](https://huggingface.co/spaces/chenyuen0103/causalmix) · [Submit a result](SUBMISSIONS.md) · [Data guide](DATASET.md)
+
 Simulation and evaluation tools for **CausalMix: Benchmarking Hybrid Causal Discovery with Language Models** by Yuen Chen, Hari Sundaram and Han Zhao.
 
 Use CausalMix to compare causal graph predictions with and without sample rows, fit an intervention-aware HC-BIC baseline, or test whether predictions follow edits to the data-generating graph. Everything below runs locally without model credentials.
@@ -69,7 +71,7 @@ displayed precision. Ten graphs used reduced budgets in the paper.
 
 ## Generate fresh data and prompts
 
-Use a local CausalMix-v1 RC9 snapshot with the 31 models in `models/`.
+Use a local CausalMix-v1 snapshot (RC9 or later) with the 31 models in `models/`.
 The simulator draws from their categorical, Gaussian or conditional-Gaussian
 mechanisms. It accepts nonnegative integer budgets and seeds.
 
