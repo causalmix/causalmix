@@ -6,7 +6,9 @@ uses the public leaderboard protocol. Update the published values in
 page.template when the manuscript changes.
 
 The opening explores model capability, evidence use and adaptation.
-Size comparisons use Figure 1's paper budgets and require complete coverage.
+Size comparisons use Figure 1's paper budgets. The opening ranks methods
+with complete coverage and lists the remaining scores and graph counts
+under Partial coverage.
 The sample switches use the original-label means from the five-graph study.
 The Asia diagram illustrates the simulated edit. Open `#rq4-edited` for
 the measured results or `#rq4-labels` for the label comparison.

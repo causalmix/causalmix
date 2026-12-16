@@ -191,6 +191,20 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 .previewRow i{display:block;height:100%;border-radius:4px;background:#116d93}
 .previewRow.baseline i{background:#bc5720}
 .previewRow.luna i{background:#56778a}
+#sizeBars .previewRow{grid-template-columns:6.7em 1fr 3.7em;gap:7px;align-items:center;margin-top:7px;font-size:14px}
+#sizeBars .previewRow div{grid-area:1/2;height:8px}
+#sizeBars strong{text-align:right}
+#sizeBars .winner{font-weight:750}
+#moreModels{margin:10px 0 0;border-top:1px solid #cbdad5;padding-top:8px}
+#moreModels summary{color:#11685f;font-weight:600;font-size:13px}
+#otherScores{font-size:13px;font-variant-numeric:tabular-nums}
+#otherScores div{display:grid;grid-template-columns:1fr auto auto;gap:8px;padding-top:7px}
+#otherScores span:last-child{width:3em;text-align:right}
+#otherScores p{font-size:13px;margin-bottom:0}
+#discoveries .demo{display:flex;flex-direction:column;justify-content:space-evenly}
+#discoveries:has(#moreModels[open]) .demo{align-self:start}
+@media(max-width:950px){#sizeBars .previewRow{font-size:13px;gap:4px}}
+
 .story svg{max-height:122px;margin:6px auto 0}
 .story svg text{font:600 14px system-ui}
 .story a{align-self:end}
@@ -232,8 +246,9 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 <h3>Can LLMs outperform classical methods?</h3>
 <p>GPT-6-Astra outperforms data-only methods on average on small graphs. See how the comparison changes with graph size.</p>
 <div class="storyKeys" role="group" aria-label="Graph size in variables"><button id="size0">Small</button><button id="size1">Medium</button><button id="size2">Large</button></div>
-<div class="demo" aria-live="polite"><b id="sizeCaption"></b><div id="sizeBars"></div></div>
-<small>Mean directed-edge F₁ at paper budgets. The comparison uses the best data-only mean with complete coverage in each group.</small>
+<div class="demo" aria-live="polite"><b id="sizeCaption"></b><div id="sizeBars"></div>
+<details id="moreModels"><summary id="moreTitle"></summary><div id="otherScores"></div></details></div>
+<small>Mean directed-edge F₁ at paper budgets. Bars show methods that processed every graph in the group. Blue denotes LLMs and orange denotes data-only methods.</small>
 <a id="sizeLink" href="#figure1">Compare all methods →</a></div>
 <div class="story"><div class="kicker">02 / Evidence</div>
 <h3>Can LLMs reason over numerical data?</h3>
@@ -771,11 +786,21 @@ let previewSize=0;
 function showSize(j){
  previewSize=j;
  selectPreview(['size0','size1','size2'],j);
- const astra=figure.rows.find(row=>row.name==='GPT-6-Astra');
- const baseline=figure.rows.filter(row=>!row.llm&&row.groups[j][1]===sizes[j])
-  .sort((a,b)=>b.groups[j][0]-a.groups[j][0])[0];
+ const ranked=figure.rows.map(row=>({name:row.name,llm:row.llm,score:row.groups[j][0],count:row.groups[j][1]}))
+  .sort((a,b)=>(b.score??-1)-(a.score??-1));
+ const complete=ranked.filter(r=>r.count===sizes[j]);
+ const partial=ranked.filter(r=>r.count<sizes[j]);
  $('sizeCaption').textContent=sizes[j]+' graphs · '+bins[j]+' variables';
- previewBars('sizeBars',[[astra.name,astra.groups[j][0],'astra'],[baseline.name,baseline.groups[j][0],'baseline']]);
+ previewBars('sizeBars',complete.map(r=>[r.name,r.score,(r.llm?'astra':'baseline')+(r.score===complete[0].score?' winner':'')]));
+ $('moreTitle').textContent='Partial coverage ('+partial.length+' methods)';
+ const box=$('otherScores');box.replaceChildren();
+ for(const r of partial){
+  const line=element('div',box);
+  element('span',line,'',r.name);
+  element('span',line,'',r.count+'/'+sizes[j]);
+  element('span',line,'',r.score===null?'CTX':(100*r.score).toFixed(1)+'%');
+ }
+ element('p',box,'','Means cover only the graphs processed.'+(partial.some(r=>r.score===null)?' CTX means no prompt fit the context window.':''));
 }
 [0,1,2].forEach(j=>$('size'+j).onclick=()=>showSize(j));
 $('sizeLink').onclick=()=>{currentSize=previewSize;chosenScore=0;drawFigure(false)};
