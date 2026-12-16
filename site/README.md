@@ -34,8 +34,9 @@ five pairs out of the 31 in the full adaptation submission track.
 
 Open `index.html#figure1` to compare recovery by graph size. The standalone
 `figure1.json` contains graph descriptors, paper budgets and grouped means.
-Selecting a square shows that graph’s budget and highlights its size group.
-Selecting a dot shows the precise group mean and number of graphs processed.
+Choose a size group to see methods sorted by mean directed F1. Methods
+with partial coverage appear separately. Select a method for its exact
+score or expand the graph inventory to inspect individual budgets.
 The order of the two values for each data-only method is mean F1 (fraction)
 and count. LLM entries append the fixed-budget mean and count. Missing
 paper means are null. The fixed view assigns zero to context overflows.
