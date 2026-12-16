@@ -1,6 +1,6 @@
 # CausalMix interactive benchmark
 
-The paper demo follows the six questions in Section 6. The 13 views across six questions use the published aggregates from Tables 2–3, Figures 6–7, the label analysis in §6.4, the
+The paper demo follows the six questions in Section 6. The 14 views across six questions use the published aggregates from Tables 2–3, Figures 6–7, the label analysis in §6.4, the
 31-graph revision table and Figure 9. The alternative Overall view in RQ1
 uses the public leaderboard protocol. Update the published values in
 page.template when the manuscript changes.
@@ -9,10 +9,11 @@ The opening explores model capability, evidence use and adaptation.
 Size comparisons use Figure 1's paper budgets. The opening ranks methods
 with complete coverage and lists the remaining scores and graph counts
 under Partial coverage.
-The evidence panel compares names and metadata on Asia, Sachs, Child,
-Alarm and MAGIC-NIAB. Its second group adds sample types to the separate
-metadata baseline from Table 3, which uses new mechanisms and a warning
-about potentially misleading labels. Select a model to see both groups.
+The evidence panel compares each sample condition against metadata alone
+using the original-label results in Table 3. Signed differences use unrounded
+means. The marker denotes the common baseline, teal shows gains and orange
+shows losses. The separate names and metadata comparison is in RQ3
+(`#rq3-metadata`). The two studies use different prompt settings.
 The Asia diagram illustrates the simulated edit. Open `#rq4-edited` for
 the measured results or `#rq4-labels` for the label comparison.
 `#rq1-overall` shows the fixed-budget comparison. `#try-edit` opens the

@@ -191,15 +191,22 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 .previewRow i{display:block;height:100%;border-radius:4px;background:#116d93}
 .previewRow.baseline i{background:#bc5720}
 .previewRow.luna i{background:#56778a}
-:is(#sizeBars,#dataBars) .previewRow{grid-template-columns:6.7em 1fr 3.7em;gap:7px;align-items:center;margin-top:7px;font-size:14px}
-:is(#sizeBars,#dataBars) .previewRow div{grid-area:1/2;height:8px}
-:is(#sizeBars,#dataBars) strong{text-align:right}
+#sizeBars .previewRow{grid-template-columns:6.7em 1fr 3.7em;gap:7px;align-items:center;margin-top:7px;font-size:14px}
+#sizeBars .previewRow div{grid-area:1/2;height:8px}
+#sizeBars strong{text-align:right}
 #sizeBars .winner{font-weight:750}
-#dataBars b{display:block;font-size:13px;color:#305457}
-#dataBars b:nth-of-type(2){margin-top:10px;border-top:1px solid #cbdad5;padding-top:7px}
-#dataBars .previewRow{font-size:13px;margin-top:5px;gap:5px;grid-template-columns:8.8em minmax(12px,1fr) 3.5em}
-#dataBars .previewRow span{white-space:nowrap}
-#dataBars .reference i{background:#56778a}
+#dataBars{display:grid;gap:11px;font-size:14px;font-variant-numeric:tabular-nums}
+.sampleGain{display:grid;grid-template-columns:1fr 4em 4.4em;gap:5px;text-align:right;align-items:center}
+.sampleGain span:first-child{text-align:left}
+.sampleGain:first-child{font-size:13px;font-weight:600;color:#486164}
+.sampleGain strong{color:#00685d}
+.sampleGain.decline strong{color:#a44109}
+.sampleGain .gainTrack{position:relative;grid-column:1/-1;height:9px;border-radius:3px;background:#dce7e5}
+.gainTrack i{display:block;position:absolute;height:100%;background:#81939a}
+.gainTrack .change{background:#087c70}
+.decline .gainTrack .change{background:#c45418}
+.gainTrack:after{content:"";position:absolute;top:-2px;height:13px;width:1px;background:#25444a;left:var(--base)}
+@media(max-width:980px){#dataBars{font-size:13px}.sampleGain{grid-template-columns:1fr 3.8em 4em;gap:4px}}
 #moreModels{margin:10px 0 0;border-top:1px solid #cbdad5;padding-top:8px}
 #moreModels summary{color:#11685f;font-weight:600;font-size:13px}
 #otherScores{font-size:13px;font-variant-numeric:tabular-nums}
@@ -208,7 +215,7 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 #otherScores p{font-size:13px;margin-bottom:0}
 #discoveries .demo{display:flex;flex-direction:column;justify-content:space-evenly}
 #discoveries:has(#moreModels[open]) .demo{align-self:start}
-@media(max-width:950px){:is(#sizeBars,#dataBars) .previewRow{font-size:13px;gap:4px}}
+@media(max-width:950px){#sizeBars .previewRow{font-size:13px;gap:4px}}
 
 .story svg{max-height:122px;margin:6px auto 0}
 .story svg text{font:600 14px system-ui}
@@ -257,10 +264,10 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 <a id="sizeLink" href="#figure1">Compare all methods →</a></div>
 <div class="story"><div class="kicker">02 / Evidence</div>
 <h3>Can LLMs reason over numerical data?</h3>
-<p>Start with variable names, then add metadata. In a separate study, compare observations, interventions and both together.</p>
+<p>Compare each sample type with metadata alone. Which helps more, observations or interventions?</p>
 <div class="storyKeys" role="group" aria-label="Model for the evidence comparison"><button id="evidenceAstra">GPT-6-Astra</button><button id="evidenceLuna">GPT-6-Luna</button></div>
 <div class="demo" aria-live="polite"><div id="dataBars"></div></div>
-<small>Mean directed-edge F₁ on the same five graphs. The sample study uses new mechanisms and warns that labels may mislead, so it has its own metadata baseline.</small>
+<small>Mean directed-edge F₁ on five simulated graphs with original labels. Each change is measured from the metadata-only baseline in percentage points (pp).</small>
 <a id="evidenceLink" href="#figure2">Compare sample types →</a></div>
 <div class="story"><div class="kicker">03 / Adaptation</div>
 <h3>Can LLMs discover unfamiliar relationships?</h3>
@@ -404,11 +411,15 @@ const questions=[
  'With 500 observations, GPT-6-Astra finds many connected pairs. It gets the direction right about half the time on pairs it recovers under both conditions.','Paper §6.2 · Table 3b · Skeleton F₁ ignores edge direction.'],
  ['GPT-6-Astra · Same observations plus 32 interventional samples per target',[['Skeleton F₁',74.17],['Directed-edge F₁',54.13],['Orientation accuracy',73.93,1]],
  'Orientation accuracy rises from 49.13% to 73.93% while skeleton F₁ barely changes. Interventions mainly help identify which variable causes which.','Paper §6.2 · Table 3b · Orientation uses true adjacencies recovered in both conditions.']]],
- ['When do variable names help?', ['Five reference graphs','Child example'],
+ ['When do variable names help?', ['Five reference graphs','Child example','Names vs. metadata'],
  [['GPT-6-Astra · Mean directed-edge F₁',[['Original · metadata',66.49],['Anonymous · tables',72.37],['Original · tables',83.81,1]],
  'Combining original labels and sample tables beats both alternatives on four of five graphs. On Asia, metadata alone already gives perfect recovery.','Paper §6.3 · Figure 6 · Both table prompts include metadata. Anonymization masks variable and state labels.'],
  ['GPT-6-Astra · Child · Directed-edge F₁',[['Original · metadata',80],['Anonymous · tables',81.18],['Original · tables',98.67,1]],
- 'On Child, adding samples to the original metadata raises F₁ by 18.67 points. Masking labels while keeping those samples drops F₁ to 81.18%.','Paper §6.3 · Same samples and column order for both table prompts.']]],
+ 'On Child, adding samples to the original metadata raises F₁ by 18.67 points. Masking labels while keeping those samples drops F₁ to 81.18%.','Paper §6.3 · Same samples and column order for both table prompts.'],
+ ['Five reference graphs · No sample rows · Mean directed-edge F₁',
+  Object.entries(excerpts.labelStudy).flatMap(([model,[names,meta]])=>[[model+' · names',100*names],[model+' · metadata',100*meta,1]]),
+  'Mean directed-edge F₁ rises for both models when the prompt describes variable types, states and encodings alongside the names.',
+  'Reference benchmark · Asia, Sachs, Child, Alarm and MAGIC-NIAB. The separate sample study in Table 3 uses new mechanisms and warns that familiar labels may mislead, so its metadata baseline differs.']]],
  ['Do models follow the data when relationships change?', ['Before the edits','After the edits','Hide labels after edits'],
  [['GPT-6-Astra · Original samples · Original labels',[['New edges found ↑',0,1],['Old edges retained ↓',69.75]],
  'Before the edit, GPT-6-Astra predicts many edges that will be removed. Switch to the edited samples to see whether the predictions change.','Paper §6.4 · Figure 7 · The same added and removed edges are tracked in both conditions.'],
@@ -453,6 +464,7 @@ function routeStudy(){
  if(match)study(Number(match[1])-1);
  else if(route==='rq1-overall')study(0,1);
  else if(route==='rq2-interventions')study(1,1);
+ else if(route==='rq3-metadata')study(2,2);
  else if(route==='rq4-edited')study(3,1);
  else if(route==='rq4-labels')study(3,2);
  else if(route==='try-edit')study(3,1);
@@ -774,9 +786,8 @@ $('asiaReset').onclick=()=>{$('asiaT').selectedIndex=$('asiaB').selectedIndex=1;
 chooseExample(1);
 $('asiaReset').onclick();
 // The three previews use the same scores as Figures 1 and 2.
-function previewBars(id,items,heading){
- const box=$(id);
- if(heading)element('b',box,'',heading);else box.replaceChildren();
+function previewBars(id,items){
+ const box=$(id);box.replaceChildren();
  for(const [name,value,kind] of items){
   const row=element('div',box,'previewRow '+kind);
   element('span',row,'',name);
@@ -812,19 +823,26 @@ function showSize(j){
 $('sizeLink').onclick=()=>{currentSize=previewSize;chosenScore=0;drawFigure(false)};
 function showEvidence(model){
  selectPreview(['evidenceAstra','evidenceLuna'],model==='GPT-6-Astra'?0:1);
- const [names,metadata]=excerpts.labelStudy[model];
- const [baseline,obs,intv,both]=excerpts.sampleStudy[model];
- $('dataBars').replaceChildren();
- previewBars('dataBars',[
-  ['Names only',names,'reference'],
-  ['+ Metadata',metadata,'']
- ],'Reference graphs');
- previewBars('dataBars',[
-  ['Metadata only',baseline,'reference'],
-  ['+ Observations',obs,''],
-  ['+ Interventions',intv,''],
-  ['+ Both',both,'']
- ],'Simulated sample study');
+ const scores=excerpts.sampleStudy[model],base=scores[0],box=$('dataBars');
+ box.replaceChildren();
+ box.style.setProperty('--base',100*base+'%');
+ const header=element('div',box,'sampleGain');
+ for(const title of ['Evidence','F₁','Δ (pp)'])element('span',header,'',title);
+ const labels=['Metadata only','+ Observations','+ Interventions','+ Both'];
+ scores.forEach((score,i)=>{
+  const delta=(score-base)*100;
+  const row=element('div',box,'sampleGain'+(delta<0?' decline':''));
+  element('span',row,'',labels[i]);
+  element('span',row,'',(score*100).toFixed(2)+'%');
+  element('strong',row,'',i?(delta<0?'−':'+')+Math.abs(delta).toFixed(2):'—');
+  const track=element('div',row,'gainTrack');
+  track.setAttribute('aria-hidden','true');
+  const shared=100*Math.min(base,score)+'%';
+  element('i',track).style.width=shared;
+  const change=element('i',track,'change');
+  change.style.left=shared;
+  change.style.width=Math.abs(delta)+'%';
+ });
 }
 $('evidenceAstra').onclick=()=>showEvidence('GPT-6-Astra');
 $('evidenceLuna').onclick=()=>showEvidence('GPT-6-Luna');
