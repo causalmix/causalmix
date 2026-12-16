@@ -60,7 +60,14 @@ def figure2(root):
         'GPT-6-Astra': [0.2974756729838874, 0.6106965119185245, 0.732295513566412, 0.7064141566265705],
         'GPT-6-Luna': [0.44869894533931287, 0.4407526967515419, 0.46163079116379574, 0.47926025291849567],
     }
-    return dict(examples=examples, sampleStudy=sample_study, scores=list(excerpt_scores()))
+    # Equal-graph E1 means on the five study topologies, names then metadata.
+    # The E4 warning changes the prompt, so keep its baseline separate.
+    label_study = {
+        'GPT-6-Astra': [0.594633578981405, 0.6648651737291289],
+        'GPT-6-Luna': [0.5113315758935671, 0.5620620770989455],
+    }
+    return dict(examples=examples, labelStudy=label_study, sampleStudy=sample_study,
+                scores=list(excerpt_scores()))
 
 
 def excerpt_scores():

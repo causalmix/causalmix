@@ -191,10 +191,15 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 .previewRow i{display:block;height:100%;border-radius:4px;background:#116d93}
 .previewRow.baseline i{background:#bc5720}
 .previewRow.luna i{background:#56778a}
-#sizeBars .previewRow{grid-template-columns:6.7em 1fr 3.7em;gap:7px;align-items:center;margin-top:7px;font-size:14px}
-#sizeBars .previewRow div{grid-area:1/2;height:8px}
-#sizeBars strong{text-align:right}
+:is(#sizeBars,#dataBars) .previewRow{grid-template-columns:6.7em 1fr 3.7em;gap:7px;align-items:center;margin-top:7px;font-size:14px}
+:is(#sizeBars,#dataBars) .previewRow div{grid-area:1/2;height:8px}
+:is(#sizeBars,#dataBars) strong{text-align:right}
 #sizeBars .winner{font-weight:750}
+#dataBars b{display:block;font-size:13px;color:#305457}
+#dataBars b:nth-of-type(2){margin-top:10px;border-top:1px solid #cbdad5;padding-top:7px}
+#dataBars .previewRow{font-size:13px;margin-top:5px;gap:5px;grid-template-columns:8.8em minmax(12px,1fr) 3.5em}
+#dataBars .previewRow span{white-space:nowrap}
+#dataBars .reference i{background:#56778a}
 #moreModels{margin:10px 0 0;border-top:1px solid #cbdad5;padding-top:8px}
 #moreModels summary{color:#11685f;font-weight:600;font-size:13px}
 #otherScores{font-size:13px;font-variant-numeric:tabular-nums}
@@ -203,7 +208,7 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 #otherScores p{font-size:13px;margin-bottom:0}
 #discoveries .demo{display:flex;flex-direction:column;justify-content:space-evenly}
 #discoveries:has(#moreModels[open]) .demo{align-self:start}
-@media(max-width:950px){#sizeBars .previewRow{font-size:13px;gap:4px}}
+@media(max-width:950px){:is(#sizeBars,#dataBars) .previewRow{font-size:13px;gap:4px}}
 
 .story svg{max-height:122px;margin:6px auto 0}
 .story svg text{font:600 14px system-ui}
@@ -252,11 +257,11 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 <a id="sizeLink" href="#figure1">Compare all methods →</a></div>
 <div class="story"><div class="kicker">02 / Evidence</div>
 <h3>Can LLMs reason over numerical data?</h3>
-<p>Keep names and metadata fixed. Switch observations and interventions on or off to see which evidence helps each model.</p>
-<div class="storyKeys" role="group" aria-label="Include sample types"><button id="withObs">Observations</button><button id="withInt">Interventions</button></div>
-<div class="demo" aria-live="polite"><b id="dataCaption"></b><div id="dataBars"></div></div>
-<small>Mean directed-edge F₁ on five simulated graphs with original labels. Each condition uses the same warning about potentially misleading labels.</small>
-<a id="evidenceLink" href="#figure2">Inspect the prompts →</a></div>
+<p>Start with variable names, then add metadata. In a separate study, compare observations, interventions and both together.</p>
+<div class="storyKeys" role="group" aria-label="Model for the evidence comparison"><button id="evidenceAstra">GPT-6-Astra</button><button id="evidenceLuna">GPT-6-Luna</button></div>
+<div class="demo" aria-live="polite"><div id="dataBars"></div></div>
+<small>Mean directed-edge F₁ on the same five graphs. The sample study uses new mechanisms and warns that labels may mislead, so it has its own metadata baseline.</small>
+<a id="evidenceLink" href="#figure2">Compare sample types →</a></div>
 <div class="story"><div class="kicker">03 / Adaptation</div>
 <h3>Can LLMs discover unfamiliar relationships?</h3>
 <p>In a simulation, change what causes shortness of breath (dyspnea). Keep the variable names fixed and test whether models follow the data.</p>
@@ -769,8 +774,9 @@ $('asiaReset').onclick=()=>{$('asiaT').selectedIndex=$('asiaB').selectedIndex=1;
 chooseExample(1);
 $('asiaReset').onclick();
 // The three previews use the same scores as Figures 1 and 2.
-function previewBars(id,items){
- const box=$(id);box.replaceChildren();
+function previewBars(id,items,heading){
+ const box=$(id);
+ if(heading)element('b',box,'',heading);else box.replaceChildren();
  for(const [name,value,kind] of items){
   const row=element('div',box,'previewRow '+kind);
   element('span',row,'',name);
@@ -804,22 +810,27 @@ function showSize(j){
 }
 [0,1,2].forEach(j=>$('size'+j).onclick=()=>showSize(j));
 $('sizeLink').onclick=()=>{currentSize=previewSize;chosenScore=0;drawFigure(false)};
-let evidenceMask=3;
-function showSamples(mask){
- evidenceMask=mask;
- ['withObs','withInt'].forEach((id,i)=>{
-  const on=!!(mask&(1<<i));
-  $(id).setAttribute('aria-pressed',String(on));
-  $(id).textContent=(on?'✓ ':'+ ')+(i?'Interventions':'Observations');
- });
- $('dataCaption').textContent=['Metadata only','500 observations','32 interventions per target','Both sample types'][mask];
- previewBars('dataBars',Object.entries(excerpts.sampleStudy).map(([name,values],i)=>[name,values[mask],i?'luna':'astra']));
+function showEvidence(model){
+ selectPreview(['evidenceAstra','evidenceLuna'],model==='GPT-6-Astra'?0:1);
+ const [names,metadata]=excerpts.labelStudy[model];
+ const [baseline,obs,intv,both]=excerpts.sampleStudy[model];
+ $('dataBars').replaceChildren();
+ previewBars('dataBars',[
+  ['Names only',names,'reference'],
+  ['+ Metadata',metadata,'']
+ ],'Reference graphs');
+ previewBars('dataBars',[
+  ['Metadata only',baseline,'reference'],
+  ['+ Observations',obs,''],
+  ['+ Interventions',intv,''],
+  ['+ Both',both,'']
+ ],'Simulated sample study');
 }
-$('withObs').onclick=()=>showSamples(evidenceMask^1);
-$('withInt').onclick=()=>showSamples(evidenceMask^2);
+$('evidenceAstra').onclick=()=>showEvidence('GPT-6-Astra');
+$('evidenceLuna').onclick=()=>showEvidence('GPT-6-Luna');
 $('evidenceLink').onclick=()=>{
- byType=true;addObservations=evidenceMask!==2&&evidenceMask!==3;
- $('holdOther').checked=evidenceMask===3;compareEvidence();
+ byType=true;addObservations=true;
+ $('holdOther').checked=false;compareEvidence();
 };
 function showWorld(edited){
  selectPreview(['world0','world1'],Number(edited));
@@ -831,5 +842,5 @@ function showWorld(edited){
 }
 $('world0').onclick=()=>showWorld(false);
 $('world1').onclick=()=>showWorld(true);
-showSize(0);showSamples(3);showWorld(false);
+showSize(0);showEvidence('GPT-6-Astra');showWorld(false);
 </script></body></html>

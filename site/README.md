@@ -9,7 +9,10 @@ The opening explores model capability, evidence use and adaptation.
 Size comparisons use Figure 1's paper budgets. The opening ranks methods
 with complete coverage and lists the remaining scores and graph counts
 under Partial coverage.
-The sample switches use the original-label means from the five-graph study.
+The evidence panel compares names and metadata on Asia, Sachs, Child,
+Alarm and MAGIC-NIAB. Its second group adds sample types to the separate
+metadata baseline from Table 3, which uses new mechanisms and a warning
+about potentially misleading labels. Select a model to see both groups.
 The Asia diagram illustrates the simulated edit. Open `#rq4-edited` for
 the measured results or `#rq4-labels` for the label comparison.
 `#rq1-overall` shows the fixed-budget comparison. `#try-edit` opens the
