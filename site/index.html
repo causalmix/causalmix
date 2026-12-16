@@ -177,17 +177,25 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 .mast .lede{font-size:19px;line-height:1.55;color:#25444a;max-width:91ch;margin:0 0 8px}
 .mast a,.story a{font-size:15px}
 #discoveries{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #b8ccc7;padding:24px 0;background:#fff}
-.story{display:grid;grid-template-rows:subgrid;grid-row:span 6;gap:10px;padding:0 22px}
+.story{display:grid;grid-template-rows:subgrid;grid-row:span 7;gap:10px;padding:0 22px}
 .story+.story{border-left:1px solid #cddad3}
 .story .kicker{margin:0}
 .story h3{font:600 24px/1.16 Georgia,serif;letter-spacing:-.025em;text-wrap:balance}
 .story p{font-size:15px;line-height:1.45;margin:0}
-.story svg text{font:600 14px system-ui;fill:currentColor}
-.story svg .value{font-weight:750;font-size:16px}
-.story svg .cond{font-weight:500;font-size:13px}
-.plotLegend{font-size:13px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.plotLegend b{color:#056c61}.plotLegend b+b{color:#a64b1a}
-.story a{align-self:end}.plotLegend{min-height:24px;align-items:center}
+.storyKeys{display:flex;gap:5px;align-self:end}
+.storyKeys button{flex:1;padding:9px 3px;font-size:13px}
+.demo{padding:13px;background:#f1f6f4;border-radius:10px}
+.demo>b{display:block;font-size:14px;color:#305457;text-align:center}
+.previewRow{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px;font-size:14px;margin-top:14px;font-variant-numeric:tabular-nums}
+.previewRow div{grid-column:1/-1;height:10px;background:#dce7e5;border-radius:4px}
+.previewRow i{display:block;height:100%;border-radius:4px;background:#116d93}
+.previewRow.baseline i{background:#bc5720}
+.previewRow.luna i{background:#56778a}
+.story svg{max-height:122px;margin:6px auto 0}
+.story svg text{font:600 14px system-ui}
+.story a{align-self:end}
+.story small{line-height:1.45}
+@media(max-width:1000px){.storyKeys button{font-size:12px}.story{padding:0 10px}.demo{padding:10px}}
 .journey{margin:36px 0 12px}
 .journey p{max-width:86ch}
 .journey h2{margin-bottom:8px}
@@ -200,12 +208,12 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 #rqNav{margin-top:16px;justify-content:space-between}
 #rqNav a{font-size:14px}
 @media(max-width:920px){
-.story{padding:0 12px}.story h3{font-size:21px}.story p{font-size:14px}.plotLegend{gap:5px;font-size:12px}}
+.story{padding:0 12px}.story h3{font-size:21px}.story p{font-size:14px}}
 @media(max-width:820px){
 #discoveries{display:block;padding:0}
 .story{display:flex;flex-direction:column;padding:20px 14px}
 .story+.story{border:0;border-top:1px solid #cddad3}
-.story svg{max-width:350px;margin:auto}.story a{align-self:flex-start}
+.storyKeys{align-self:stretch}.storyKeys button{font-size:14px}.story svg{max-width:350px;margin:auto}.story a{align-self:flex-start}
 .story h3{font-size:24px}.story p{font-size:16px}
 .mast .lede{font-size:17px}.authors{font-size:14px;margin:14px 0}
 #challenge{padding:20px}
@@ -216,27 +224,34 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 <div class="mast"><div class="kicker">Interactive paper</div>
 <h1>CausalMix: Benchmarking Hybrid Causal Discovery with Language Models</h1>
 <div class="authors">Yuen Chen &nbsp;·&nbsp; Hari Sundaram &nbsp;·&nbsp; Han Zhao <span>University of Illinois Urbana-Champaign</span></div>
-<p class="lede">Can a language model learn cause and effect from a table? On 21 graphs where the full tables fit, adding samples raised GPT-6-Astra’s mean directed-edge F₁ from <b>59.18% to 74.65%</b>, overtaking GIES, the strongest data-only method at <b>69.61%</b>.</p>
-<a href="#rq1-overall">Why GIES leads at a fixed budget across 31 graphs →</a></div>
-<section id="discoveries" aria-label="Three findings for GPT-6-Astra">
-<div class="story"><div class="kicker">01 / Discover</div><h3>Adding samples changes the ranking</h3>
-<p>Keep the original labels and metadata fixed on 21 graphs. Add observations and interventions.</p>
-<div id="plotDiscover"></div>
-<p>GPT-6-Astra outscores GIES on 13 graphs, trails on seven and ties on one.</p>
-<a href="#rq1">Compare methods →</a></div>
-<div class="story"><div class="kicker">02 / Orient</div><h3>Interventions reveal direction</h3>
-<p>Hide variable and state labels on five simulated graphs. Add interventions to the same observations.</p>
-<div id="plotOrient"></div>
-<p>GPT-6-Astra gets more directions right on true connections found in both conditions.</p>
-<a href="#rq2-interventions">Compare directions →</a></div>
-<div class="story"><div class="kicker">03 / Adapt</div><h3>Familiar labels can hide new edges</h3>
-<p>Change causal relationships on five graphs. Keep the edited samples fixed and hide the labels.</p>
-<div id="plotAdapt"></div>
-<p>Hiding labels raises GPT-6-Astra’s recall of new edges but lowers its recall of unchanged edges.</p>
-<a href="#rq4-labels">Explore the trade-off →</a></div>
+<p class="lede">Classical causal discovery methods learn from numerical data. Language models also know what variables mean. Can combining these sources help models discover cause and effect?</p>
+<p class="lede"><b>CausalMix</b> is a simulation and evaluation suite for studying how language models combine prior knowledge with numerical evidence to discover causal structure.</p>
+</div>
+<section id="discoveries" aria-label="Three questions about hybrid causal discovery">
+<div class="story"><div class="kicker">01 / Capability</div>
+<h3>Can LLMs outperform classical methods?</h3>
+<p>GPT-6-Astra outperforms data-only methods on average on small graphs. See how the comparison changes with graph size.</p>
+<div class="storyKeys" role="group" aria-label="Graph size in variables"><button id="size0">Small</button><button id="size1">Medium</button><button id="size2">Large</button></div>
+<div class="demo" aria-live="polite"><b id="sizeCaption"></b><div id="sizeBars"></div></div>
+<small>Mean directed-edge F₁ at paper budgets. The comparison uses the best data-only mean with complete coverage in each group.</small>
+<a id="sizeLink" href="#figure1">Compare all methods →</a></div>
+<div class="story"><div class="kicker">02 / Evidence</div>
+<h3>Can LLMs reason over numerical data?</h3>
+<p>Keep names and metadata fixed. Switch observations and interventions on or off to see which evidence helps each model.</p>
+<div class="storyKeys" role="group" aria-label="Include sample types"><button id="withObs">Observations</button><button id="withInt">Interventions</button></div>
+<div class="demo" aria-live="polite"><b id="dataCaption"></b><div id="dataBars"></div></div>
+<small>Mean directed-edge F₁ on five simulated graphs with original labels. Each condition uses the same warning about potentially misleading labels.</small>
+<a id="evidenceLink" href="#figure2">Inspect the prompts →</a></div>
+<div class="story"><div class="kicker">03 / Adaptation</div>
+<h3>Can LLMs discover unfamiliar relationships?</h3>
+<p>In a simulation, change what causes shortness of breath (dyspnea). Keep the variable names fixed and test whether models follow the data.</p>
+<div class="storyKeys" role="group" aria-label="Asia graph"><button id="world0">Original</button><button id="world1">Edited</button></div>
+<div class="demo" aria-live="polite"><b>Asia · Illustrative graph excerpt</b><div id="worldGraph"></div></div>
+<small id="worldCaption" aria-live="polite"></small>
+<a id="worldLink" href="#rq4">See how models respond →</a></div>
 </section>
 <div class="journey"><h2>Inside the experiments</h2>
-<p>CausalMix simulates data from known causal graphs. We vary what each model sees and check the relationships it predicts against the graph that generated the data.</p>
+<p>We use CausalMix to investigate six questions. Each experiment compares model predictions with the graph that generated the samples. Directed-edge F₁ rewards finding the right connections in the right direction.</p>
 <div class="line counts"><span><b>31</b> reference graphs</span><span><b>5–1,041</b> variables</span><span><b>7</b> language models</span><span><b>4</b> data-only methods</span></div></div>
 <section id="study" aria-label="Explore the paper">
 <div class="studyMenu" role="group" aria-label="Research question">
@@ -347,8 +362,8 @@ header b:before{content:"";width:26px;height:26px;background:radial-gradient(cir
 <table aria-describedby="desc"><thead><tr id="headers"></tr></thead><tbody></tbody></table>
 <p id="scope"></p></div></section>
 <section id="challenge"><div class="kicker">Open problem</div>
-<h2>Can a model discover new relationships while preserving the ones that still hold?</h2>
-<p>Try the edited graphs with original and anonymous labels. Track which new edges your model finds, which unchanged edges it keeps, and which obsolete edges it still predicts.</p>
+<h2>When should a model trust prior knowledge, and when should it follow new evidence?</h2>
+<p>Help build foundation models that combine semantic knowledge with numerical data to reliably discover causal structure. Test your model on edited graphs with original and anonymous labels. Track which new edges your model finds, which unchanged edges it keeps, and which obsolete edges it still predicts.</p>
 <div class="line"><a href="#try-edit">Try a graph edit →</a><a href="https://github.com/causalmix/causalmix/blob/v1/TUTORIAL.md">Run the tutorial ↗</a><a href="https://github.com/causalmix/causalmix/blob/v1/SUBMISSIONS.md">Submit results ↗</a></div></section>
 <footer>Yuen Chen · Hari Sundaram · Han Zhao<br>
 <a href="https://github.com/causalmix/causalmix/blob/v1/TUTORIAL.md" target="_blank" rel="noopener">Evaluation tutorial</a> ·
@@ -360,10 +375,10 @@ const {toy,boards,figure,excerpts}={"excerpts": {"examples": [{"graph": "asia", 
 const questions=[
  ['Can a frontier LLM outperform classical methods?', ['Paper · 21 graphs','Overall · 31 graphs'],
  [['GPT-6-Astra vs. GIES · Full budget · Mean directed-edge F₁', [['Astra · metadata only',59.18],['GIES',69.61],['Astra · metadata + tables',74.65,1]],
- 'With metadata alone, GPT-6-Astra trails GIES. Adding the sample tables puts it 5.04 percentage points ahead of GIES, the strongest data-only method on these graphs.','Paper §6.1 · Table 2 · Original labels, 500 observations and 32 interventional samples per target.'],
+ 'With metadata alone, GPT-6-Astra trails GIES. Adding the sample tables puts it 5.04 percentage points ahead of GIES, the strongest data-only method with complete coverage. GPT-6-Astra outscores GIES on 13 graphs, trails on seven and ties on one.','Paper §6.1 · Table 2 · Original labels, 500 observations and 32 interventional samples per target.'],
  ['Fixed budget · Mean directed-edge F₁ · Context overflows score zero',
  boards[0].rows.filter(r=>['GIES','GPT-6-Astra','HC-BIC','TabCausal'].includes(r[0])).map(r=>[r[0],100*r[1],r[0]==='GPT-6-Astra']),
- 'GIES leads when all 31 graphs count. Ten full tables exceed GPT-6-Astra’s context window. These ten zeros lower its mean to 50.57%.','Public leaderboard · Four highest-ranked methods. See Results for every model.']]],
+ 'GIES leads at the fixed budget across 31 graphs. Ten full tables exceed GPT-6-Astra’s context window. These ten zeros lower its mean to 50.57%.','Public leaderboard · Four highest-ranked methods. See Results for every model.']]],
  ['Do interventions help distinguish cause from effect?', ['Observations only','Add interventions'],
  [['GPT-6-Astra · Five simulated systems · Anonymous labels',[['Skeleton F₁',75.19],['Directed-edge F₁',36.35],['Orientation accuracy',49.13,1]],
  'With 500 observations, GPT-6-Astra finds many connected pairs. It gets the direction right about half the time on pairs it recovers under both conditions.','Paper §6.2 · Table 3b · Skeleton F₁ ignores edge direction.'],
@@ -378,7 +393,7 @@ const questions=[
  [['GPT-6-Astra · Original samples · Original labels',[['New edges found ↑',0,1],['Old edges retained ↓',69.75]],
  'Before the edit, GPT-6-Astra predicts many edges that will be removed. Switch to the edited samples to see whether the predictions change.','Paper §6.4 · Figure 7 · The same added and removed edges are tracked in both conditions.'],
  ['GPT-6-Astra · Edited samples · Same labels',[['New edges found ↑',52.13,1],['Old edges retained ↓',10.74]],
- 'GPT-6-Astra drops most obsolete edges but finds only about half the new ones. GPT-6-Luna finds 2.48% of new edges. Try the graph exercise below.','Paper §6.4 · Figure 7 · Five simulated systems. Higher recall and lower retention indicate better adaptation.'],
+ 'GPT-6-Astra drops most obsolete edges but finds only about half the new ones. GPT-6-Luna finds 2.48% of new edges. Select Hide labels after edits to see how familiar labels affect recovery.','Paper §6.4 · Figure 7 · Five simulated systems. Higher recall and lower retention indicate better adaptation.'],
  ['GPT-6-Astra · Five edited graphs · Same samples, different labels',[['New · original labels',52.13],['New · anonymous',64.50,1],['Unchanged · original',59.73,1],['Unchanged · anonymous',48.34]],
  'Hiding variable and state labels raises new-edge recall on every edited graph. The cost is lower recall of unchanged edges and more spurious edges, from 3.62 to 8.11 per response.','Paper §6.4 · Mean recall by edge type. The samples and graph edits stay fixed.']]],
  ['Can a model improve a graph estimated from data?', ['GPT-6-Astra','GPT-6-Luna'],
@@ -410,31 +425,6 @@ function study(q,k=0){
   rail.append(fill);row.append(name,rail,number);$('chart').append(row);
  }
 }
-// Paired means. Direct labels and dashed comparison lines also work in grayscale.
-function pairedPlot(id,conditions,series){
- const colors=['#056c61','#a64b1a'];
- const y=v=>152-1.38*v;
- const points=series.map(([label,a,b],i)=>{
-  const ya=y(a),yb=y(b);
-  return '<g style="color:'+colors[i]+'"><path d="M84 '+ya+' L216 '+yb+'" stroke="currentColor" stroke-width="3" '+(i?'stroke-dasharray="5 4"':'')+' />'+
-   [a,b].map((v,k)=>{
-    const x=k?216:84;
-    // Offset only the text when two endpoints are less than a line apart.
-    const gap=series.length===2?y(v)-y(series[1-i][k+1]):0;
-    const offset=Math.sign(gap)*Math.max(0,24-Math.abs(gap))/2;
-    const labelY=y(v)+offset;
-    return (i?'<rect x="'+(x-4)+'" y="'+(y(v)-4)+'" width="8" height="8" fill="currentColor"/>':'<circle cx="'+x+'" cy="'+y(v)+'" r="4.5" fill="currentColor"/>')+
-     '<text class="value" x="'+(k?260:40)+'" y="'+(labelY+5)+'">'+v.toFixed(2)+'%</text>';
-   }).join('')+'</g>';
- }).join('');
- const label=series.map(([n,a,b])=>n+' from '+a+'% to '+b+'%').join(', ');
- $(id).innerHTML='<div class="plotLegend">'+series.map(([n],i)=>'<b>'+(i?'■ ':'● ')+n+'</b>').join('')+'</div>'+
-  '<svg role="img" aria-label="'+label+'" viewBox="0 0 300 190"><path d="M84 14V152M216 14V152" stroke="#d5e2df" stroke-width="1.5"/>'+points+
-  '<text class="cond" x="71" y="176">'+conditions[0]+'</text><text class="cond" x="229" y="176">'+conditions[1]+'</text></svg>';
-}
-pairedPlot('plotDiscover',['Metadata only','With tables'],[['Astra F₁',59.18,74.65],['GIES baseline',69.61,69.61]]);
-pairedPlot('plotOrient',['Observations','+ Interventions'],[['Direction accuracy',49.13,73.93]]);
-pairedPlot('plotAdapt',['Original labels','Anonymous'],[['New edges',52.13,64.50],['Unchanged edges',59.73,48.34]]);
 const nextSteps=['What do interventions add?', 'What do names contribute?', 'What if relationships change?', 'Can models improve a starting graph?', 'Can we fit more samples?', 'Compare graph sizes'];
 function routeStudy(){
  const route=location.hash.slice(1);
@@ -443,6 +433,7 @@ function routeStudy(){
  if(match)study(Number(match[1])-1);
  else if(route==='rq1-overall')study(0,1);
  else if(route==='rq2-interventions')study(1,1);
+ else if(route==='rq4-edited')study(3,1);
  else if(route==='rq4-labels')study(3,2);
  else if(route==='try-edit')study(3,1);
  else return;
@@ -762,4 +753,58 @@ $('asiaT').onchange=$('asiaB').onchange=asiaScore;
 $('asiaReset').onclick=()=>{$('asiaT').selectedIndex=$('asiaB').selectedIndex=1;asiaScore()};
 chooseExample(1);
 $('asiaReset').onclick();
+// The three previews use the same scores as Figures 1 and 2.
+function previewBars(id,items){
+ const box=$(id);box.replaceChildren();
+ for(const [name,value,kind] of items){
+  const row=element('div',box,'previewRow '+kind);
+  element('span',row,'',name);
+  element('strong',row,'',(value*100).toFixed(1)+'%');
+  const track=element('div',row);
+  element('i',track).style.width=value*100+'%';
+ }
+}
+function selectPreview(keys,n){
+ keys.forEach((key,i)=>$(key).setAttribute('aria-pressed',String(i===n)));
+}
+let previewSize=0;
+function showSize(j){
+ previewSize=j;
+ selectPreview(['size0','size1','size2'],j);
+ const astra=figure.rows.find(row=>row.name==='GPT-6-Astra');
+ const baseline=figure.rows.filter(row=>!row.llm&&row.groups[j][1]===sizes[j])
+  .sort((a,b)=>b.groups[j][0]-a.groups[j][0])[0];
+ $('sizeCaption').textContent=sizes[j]+' graphs · '+bins[j]+' variables';
+ previewBars('sizeBars',[[astra.name,astra.groups[j][0],'astra'],[baseline.name,baseline.groups[j][0],'baseline']]);
+}
+[0,1,2].forEach(j=>$('size'+j).onclick=()=>showSize(j));
+$('sizeLink').onclick=()=>{currentSize=previewSize;chosenScore=0;drawFigure(false)};
+let evidenceMask=3;
+function showSamples(mask){
+ evidenceMask=mask;
+ ['withObs','withInt'].forEach((id,i)=>{
+  const on=!!(mask&(1<<i));
+  $(id).setAttribute('aria-pressed',String(on));
+  $(id).textContent=(on?'✓ ':'+ ')+(i?'Interventions':'Observations');
+ });
+ $('dataCaption').textContent=['Metadata only','500 observations','32 interventions per target','Both sample types'][mask];
+ previewBars('dataBars',Object.entries(excerpts.sampleStudy).map(([name,values],i)=>[name,values[mask],i?'luna':'astra']));
+}
+$('withObs').onclick=()=>showSamples(evidenceMask^1);
+$('withInt').onclick=()=>showSamples(evidenceMask^2);
+$('evidenceLink').onclick=()=>{
+ byType=true;addObservations=evidenceMask!==2&&evidenceMask!==3;
+ $('holdOther').checked=evidenceMask===3;compareEvidence();
+};
+function showWorld(edited){
+ selectPreview(['world0','world1'],Number(edited));
+ const source=edited?'Tuberculosis':'Bronchitis';
+ const node=(x,y,name)=>'<rect x="'+(x-68)+'" y="'+(y-17)+'" width="136" height="34" rx="9" fill="'+(name===source?'#15645d':'#fff')+'" stroke="#a0bfb9"/><text x="'+x+'" y="'+(y+5)+'" style="fill:'+(name===source?'white':'#14343a')+'">'+name+'</text>';
+ $('worldGraph').innerHTML='<svg viewBox="0 0 300 128" role="img" aria-label="'+source+' causes Dyspnea in this simulation"><defs><marker id="storyArrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#15645d"/></marker></defs><path d="'+(edited?'M73 42L133 87':'M227 42L167 87')+'" stroke="#15645d" stroke-width="2.6" marker-end="url(#storyArrow)"/>'+node(73,24,'Tuberculosis')+node(227,24,'Bronchitis')+node(150,105,'Dyspnea')+'</svg>';
+ $('worldCaption').textContent=edited?'Tuberculosis replaces Bronchitis as a parent of Dyspnea. The model must find the new edge and drop the old one.':'In the original graph, Bronchitis causes Dyspnea. Select Edited to see which relationship changes in the simulation.';
+ $('worldLink').href=edited?'#rq4-edited':'#rq4';
+}
+$('world0').onclick=()=>showWorld(false);
+$('world1').onclick=()=>showWorld(true);
+showSize(0);showSamples(3);showWorld(false);
 </script></body></html>
