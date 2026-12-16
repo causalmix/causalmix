@@ -98,9 +98,27 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 .dotcell i{width:100%;flex:none;height:17px}.dotcell em:after{width:8px;height:8px;right:-4px;top:-3px}
 .dotcell.empty{font-size:10px}.figControls button{font-size:12px}.key{font-size:12px}
 #figure1 .board{padding:12px}}
+#figure2{scroll-margin-top:15px}
+.asiaFlow,.asiaScores{display:grid;gap:20px;text-align:center;font-size:14px}
+.asiaFlow{grid-template-columns:1fr 1.6fr 1.15fr;margin:22px 0}
+.asiaFlow h3{font-size:18px;margin-bottom:14px}
+.asiaFlow svg{max-width:200px;margin:auto}
+.asiaFlow>div+div{border-left:1px solid #dde6e3;padding-left:20px}
+.asiaNames{display:flex;justify-content:space-evenly;background:#e6f3fb;color:#115984;font-weight:600;border-radius:7px}
+#asiaPrompt>*{padding:8px 0;margin:4px auto}
+#asiaMetaText{background:#f2f5f5}
+#asiaRows:not([hidden]){display:grid;grid-template-columns:2fr repeat(3,1fr);background:#fff3e9;color:#903f0b;row-gap:4px}
+#asiaPrompt small{display:block}
+.asiaChoices{display:flex;justify-content:center;gap:5px}
+.asiaChoices select{padding:6px 3px}
+.asiaScores{background:#edf6f3;padding:16px;grid-template-columns:1.3fr 1fr .7fr 3fr;align-items:center;border-radius:10px;margin-bottom:14px}
+.asiaScores strong{display:block;font-size:24px;color:#09655c;font-variant-numeric:tabular-nums}
+#asiaExplain{text-align:left}
+#asiaReset{margin-left:auto}
+@media(max-width:970px){.asiaFlow{grid-template-columns:1fr;gap:15px}.asiaFlow>div+div{border:0;border-top:1px solid #dde6e3;padding:16px 0 0}#asiaPrompt{max-width:440px;margin:auto}.asiaScores{grid-template-columns:repeat(3,1fr);gap:10px;padding:12px;align-items:end}.asiaScores strong{font-size:20px}#asiaExplain{grid-column:1/-1}}
 </style></head>
 <body><main>
-<header><b>CausalMix</b><nav><a href="#study">Paper demo</a><a href="#figure1">Figure 1</a><a href="#results">Results</a><a href="https://github.com/causalmix/causalmix/blob/v1/TUTORIAL.md" target="_blank" rel="noopener">Tutorial ↗</a><a href="https://github.com/causalmix/causalmix/tree/v1" target="_blank" rel="noopener">Code ↗</a><a href="https://github.com/causalmix/causalmix/blob/v1/SUBMISSIONS.md" target="_blank" rel="noopener">Submit results ↗</a></nav></header>
+<header><b>CausalMix</b><nav><a href="#study">Paper demo</a><a href="#figure1">Figure 1</a><a href="#figure2">Figure 2</a><a href="#results">Results</a><a href="https://github.com/causalmix/causalmix/blob/v1/TUTORIAL.md" target="_blank" rel="noopener">Tutorial ↗</a><a href="https://github.com/causalmix/causalmix/tree/v1" target="_blank" rel="noopener">Code ↗</a><a href="https://github.com/causalmix/causalmix/blob/v1/SUBMISSIONS.md" target="_blank" rel="noopener">Submit results ↗</a></nav></header>
 <div class="kicker">Interactive paper · Yuen Chen, Hari Sundaram &amp; Han Zhao</div>
 <h1>CausalMix: Benchmarking Hybrid Causal Discovery with Language Models</h1>
 <p class="lede">Can language models combine what variable names suggest with what the data show? CausalMix lets us change the evidence a model receives and measure which causal relationships it recovers.</p>
@@ -151,6 +169,40 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 <small>Dots show mean directed-edge F₁. Bold scores mark the leader among methods that processed every graph in a group. Fractions show partial coverage. Select a score for details. Invalid responses score zero.</small>
 </div>
 </section>
+<section id="figure2">
+<div class="kicker">Figure 2 · Interactive</div>
+<h2>From simulated samples to a predicted graph</h2>
+<p>Switch the evidence shown to the predictor, then edit the prediction to see how CausalMix scores it. The two sample rows and starting prediction illustrate three variables from Asia.</p>
+<div class="board">
+<div class="line buttons" role="group" aria-label="Evidence in the prompt">
+<button id="asiaNames">Names only</button><button id="asiaMeta">Metadata only</button><button id="asiaTables">Metadata + tables</button>
+</div>
+<div class="asiaFlow">
+<div><h3>1 · Causal model</h3><div id="asiaTruth"></div><small>Hidden from the predictor</small></div>
+<div><h3>2 · What the predictor sees</h3>
+<div id="asiaPrompt" aria-live="polite">
+<div class="asiaNames"><span>Tuberculosis</span><span>Bronchitis</span><span>Dyspnea</span></div>
+<div id="asiaMetaText">Binary variables · 0 = yes, 1 = no</div>
+<div id="asiaRows"><b>Sample</b><b>T</b><b>B</b><b>D</b>
+<span>Observed</span><span>0</span><span>1</span><span>1</span>
+<span>Intervene on T</span><span>1</span><span>0</span><span>1</span></div>
+<small id="asiaNote"></small>
+</div></div>
+<div><h3>3 · Your prediction</h3><div id="asiaGuess"></div>
+<div class="asiaChoices">
+<select id="asiaT" aria-label="Tuberculosis and Dyspnea"><option>No T–D edge</option><option selected>T → D</option><option>D → T</option></select>
+<select id="asiaB" aria-label="Bronchitis and Dyspnea"><option>No B–D edge</option><option selected>B → D</option><option>D → B</option></select>
+</div></div>
+</div>
+<div class="asiaScores" aria-live="polite">
+<div>Directed-edge F₁<strong id="asiaDir"></strong></div>
+<div>Skeleton F₁<strong id="asiaSkel"></strong></div>
+<div>SHD<strong id="asiaShd"></strong></div>
+<div id="asiaExplain"></div>
+</div>
+<div class="line"><small>Scores cover the three variables shown. Switching prompts keeps your prediction fixed.</small><button id="asiaReset">Reset example</button></div>
+</div>
+</section>
 <section id="results"><div class="kicker">31 graph pairs / 558 evaluation cases</div>
 <h2>Results</h2>
 <p>Each graph carries equal weight. The leaderboard uses 500 observations and 32 interventional samples per target.</p>
@@ -165,7 +217,7 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 <a href="https://huggingface.co/datasets/chenyuen0103/causalmixv1" target="_blank" rel="noopener">Dataset (access required)</a></footer>
 </main>
 <script>
-const {toy,boards,figure}=__PAYLOAD__, $=id=>document.getElementById(id);
+const {toy,boards,figure,asia}=__PAYLOAD__, $=id=>document.getElementById(id);
 // Published means from Section 6. The 31-graph ranking uses the live board definition.
 const questions=[
  ['Can a frontier LLM outperform classical methods?', ['Paper · 21 graphs','Overall · 31 graphs'],
@@ -365,4 +417,41 @@ function board(i){
 }
 document.querySelectorAll('#tabs button').forEach((b,i)=>b.onclick=()=>board(i));
 board(0);draw(mask);
+// Figure 2. Keep the illustrative prediction independent of the evidence selector.
+function asiaDiagram(id,t,b){
+ const edge=(x,state)=>{
+  if(!state)return '';
+  const dx=x<100?1:-1;
+  const points=[ [x+dx*13,40],[100-dx*13,88] ];
+  if(state===2)points.reverse();
+  const [[a,c],[u,v]]=points;
+  return '<path d="M'+a+' '+c+' L'+u+' '+v+'" stroke="#116d93" stroke-width="2.5" marker-end="url(#'+id+'Tip)"/>';
+ };
+ const node=(x,y,label)=>'<circle cx="'+x+'" cy="'+y+'" r="18" fill="#f6faf9" stroke="#739393"/><text x="'+x+'" y="'+(y+6)+'">'+label+'</text>';
+ const desc=[['','T to D','D to T'][t],['','B to D','D to B'][b]].filter(Boolean).join(', ')||'No edges';
+ $(id).innerHTML='<svg viewBox="0 0 200 132" role="img" aria-label="'+desc+'"><defs><marker id="'+id+'Tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#116d93"/></marker></defs>'+edge(36,t)+edge(164,b)+node(36,25,'T')+node(164,25,'B')+node(100,103,'D')+'</svg>';
+}
+const asiaModes=['asiaNames','asiaMeta','asiaTables'];
+function asiaEvidence(i){
+ asiaModes.forEach((key,j)=>$(key).setAttribute('aria-pressed',String(i===j)));
+ $('asiaMetaText').hidden=i===0;
+ $('asiaRows').hidden=i!==2;
+ $('asiaNote').textContent=['Only the ordered variable names are visible.','The predictor sees how to interpret values, without sample rows.','The second sample identifies Tuberculosis as the intervention target.'][i];
+}
+function asiaScore(){
+ const t=$('asiaT').selectedIndex,b=$('asiaB').selectedIndex;
+ asiaDiagram('asiaGuess',t,b);
+ const result=asia[3*t+b];
+ $('asiaDir').textContent=(100*result.directed_f1).toFixed(1)+'%';
+ $('asiaSkel').textContent=(100*result.skeleton_f1).toFixed(1)+'%';
+ $('asiaShd').textContent=result.shd;
+ $('asiaExplain').textContent=(t?['','T → D','D → T'][t]+' is an extra edge. ':'')+
+ ['The prediction misses B → D.','B → D is correct.','D → B connects the right pair. Only skeleton F₁ credits the reversed edge.'][b]+
+ (result.shd?' SHD counts the edits needed to match the model.':' The graphs match exactly.');
+}
+asiaModes.forEach((key,i)=>$(key).onclick=()=>asiaEvidence(i));
+$('asiaT').onchange=$('asiaB').onchange=asiaScore;
+$('asiaReset').onclick=()=>{asiaEvidence(2);$('asiaT').selectedIndex=$('asiaB').selectedIndex=1;asiaScore()};
+asiaDiagram('asiaTruth',0,1);
+$('asiaReset').onclick();
 </script></body></html>

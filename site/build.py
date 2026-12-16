@@ -25,6 +25,19 @@ def toy():
     return dict(names=NODES, edges=EDGES, metrics=metrics)
 
 
+def asia_scores():
+    """Figure 2 pairs, each absent, forward or reversed in the prediction."""
+    nodes = ['Tuberculosis', 'Bronchitis', 'Dyspnea']
+    target = dict(nodes=nodes, directed_edges=[nodes[1:]])
+    for t in range(3):
+        for b in range(3):
+            edges = [[node, nodes[2]][::1 if state == 1 else -1]
+                     for node, state in zip(nodes, (t, b)) if state]
+            result = score(report(nodes, edges, 'Figure 2'), target)
+            assert result['valid']
+            yield result
+
+
 def results(root):
     rows = list(map(json.loads, (root/'paper/model_scores.jsonl').read_text().splitlines()))
     methods = sorted({r['model'] for r in rows})
@@ -98,5 +111,5 @@ if __name__=='__main__':
         weighted = sum(g[-2]*n for g,n in zip(groups,weights))/sum(weights)
         if abs(ref[1]-weighted)>1e-9 or sum(g[-1] for g in groups)!=ref[-1]:
             raise ValueError('Figure 1 fixed-budget mismatch for '+row['name'])
-    payload = json.dumps(dict(toy=toy(),boards=boards,figure=figure),allow_nan=False).replace('<',r'\u003c')
+    payload = json.dumps(dict(asia=list(asia_scores()),toy=toy(),boards=boards,figure=figure),allow_nan=False).replace('<',r'\u003c')
     Path(sys.argv[2]).write_text((HERE/'page.template').read_text().replace('__PAYLOAD__',payload))

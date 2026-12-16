@@ -40,3 +40,9 @@ The order of the two values for each data-only method is mean F1 (fraction)
 and count. LLM entries append the fixed-budget mean and count. Missing
 paper means are null. The fixed view assigns zero to context overflows.
 ENCO means use completed fits only. Only complete coverage qualifies for bold.
+
+Figure 2 (`#figure2`) reproduces the illustrative Asia excerpt. Switch the
+prompt condition to inspect the available evidence. Edit either predicted
+edge to compare directed and skeleton F₁ and structural Hamming distance.
+The build precomputes the nine possible scores with the package scorer.
+Changing prompts runs no inference and leaves the prediction unchanged.
