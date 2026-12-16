@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CausalMix · Hybrid causal discovery</title>
+<title>CausalMix · Benchmarking Hybrid Causal Discovery with Language Models</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f8f4;color:#142f33;font:16px/1.52 system-ui,sans-serif}
 main{width:min(1080px,94%);margin:auto}header,nav,.line{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}
@@ -32,21 +32,78 @@ footer{padding:28px 0 50px;color:#476562;font-size:14px}.buttons{gap:7px}
 .partial td{border-top:2px dashed #b4c5c0;color:#526662}
 .partial i{background:#748c8a}
 @media(max-width:740px){.board th:nth-child(2){width:21%}td,th{padding:9px 2px}th{font-size:11px;overflow-wrap:anywhere}.rank{display:block}}
+h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
+.lede{font-size:18px;max-width:83ch}
+.counts{gap:8px 28px;font-size:14px;color:#476562;margin:20px 0 24px}
+.counts b{font-size:19px;color:#14343a}
+#study{display:grid;grid-template-columns:248px minmax(0,1fr);border:1px solid #cddad3;border-radius:18px;background:white;overflow:hidden;scroll-margin-top:12px}
+.studyMenu{display:flex;flex-direction:column;background:#ebf1ed;padding:14px;gap:5px}
+.studyMenu button{text-align:left;padding:14px 9px;border:0;background:transparent}
+.studyMenu span{color:#35756d;margin-right:6px;font:600 12px monospace}
+.studyMenu button[aria-pressed=true]{background:#154348;color:white}
+.studyMenu button[aria-pressed=true] span{color:#9de5d8}
+.studyBody{padding:25px 30px}
+.studyBody h2{font-size:clamp(21px,2.5vw,27px);letter-spacing:-.025em}
+#options button{font-size:13px;padding:8px 12px}
+#sample,#source{font-size:13px;color:#496669}
+.measure{display:grid;grid-template-columns:195px 1fr 72px;align-items:center;gap:12px;font-size:14px;margin:8px 0}
+.measure b{text-align:right;font-variant-numeric:tabular-nums}
+.rail{background:#eef3f1;border-radius:4px;height:14px}
+.rail i{display:block;height:100%;background:#718c99;border-radius:4px}
+.highlight i{background:#087c70}
+.highlight{font-weight:650;color:#006b5d}
+#finding{padding:10px 14px;border-left:3px solid #0c8172;color:#153c3a;background:#eff8f4;margin:16px 0 8px;font-size:15px}
+#explain{margin:12px 0 26px}
+#exercise{margin-bottom:30px}
+@media(max-width:740px){
+#study{grid-template-columns:1fr}.studyMenu{display:grid;grid-template-columns:1fr 1fr;padding:8px;gap:3px}
+.studyMenu button{font-size:12px;padding:7px}.studyMenu span{display:block;margin-bottom:3px}
+.studyBody{padding:16px}.lede{font-size:16px}.counts{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:12px}
+.counts b{font-size:15px}.measure{grid-template-columns:1fr auto;gap:3px}.rail{grid-column:1/-1;grid-row:2;height:9px}
+#options button{padding:7px;font-size:12px}}
 </style></head>
 <body><main>
-<header><b>CausalMix</b><nav><a href="#results">Leaderboard</a><a href="https://github.com/causalmix/causalmix/tree/v1" target="_blank" rel="noopener">Code ↗</a><a href="https://github.com/causalmix/causalmix/blob/v1/SUBMISSIONS.md" target="_blank" rel="noopener">Submit results ↗</a></nav></header>
-<div class="kicker">Hybrid causal discovery / Interactive example</div>
-<h1>Can a high score hide a missed discovery?</h1>
-<p>In this toy greenhouse, a timer has replaced a heat sensor as the pump trigger. Start with the original graph. Can you recover the change while keeping the other five edges?</p>
+<header><b>CausalMix</b><nav><a href="#study">Paper demo</a><a href="#results">Results</a><a href="https://github.com/causalmix/causalmix/blob/v1/TUTORIAL.md" target="_blank" rel="noopener">Tutorial ↗</a><a href="https://github.com/causalmix/causalmix/tree/v1" target="_blank" rel="noopener">Code ↗</a><a href="https://github.com/causalmix/causalmix/blob/v1/SUBMISSIONS.md" target="_blank" rel="noopener">Submit results ↗</a></nav></header>
+<div class="kicker">Interactive paper · Yuen Chen, Hari Sundaram &amp; Han Zhao</div>
+<h1>CausalMix: Benchmarking Hybrid Causal Discovery with Language Models</h1>
+<p class="lede">Can language models combine what variable names suggest with what the data show? CausalMix lets us change the evidence a model receives and measure which causal relationships it recovers.</p>
+<div class="line counts"><span><b>31</b> reference graphs</span><span><b>5–1,041</b> variables</span><span><b>7</b> language models</span><span><b>4</b> data-only methods</span></div>
+<section id="study" aria-label="Explore the paper">
+<div class="studyMenu" role="group" aria-label="Research question">
+<button data-q="0"><span>RQ1</span> Benchmarking</button>
+<button data-q="1"><span>RQ2</span> Numerical evidence</button>
+<button data-q="2"><span>RQ3</span> Semantic labels</button>
+<button data-q="3"><span>RQ4</span> Conflicting evidence</button>
+<button data-q="4"><span>RQ5</span> Graph revision</button>
+<button data-q="5"><span>RQ6</span> Table encodings</button>
+</div>
+<div class="studyBody">
+<h2 id="question"></h2>
+<div id="options" class="line buttons" role="group" aria-label="Compare conditions"><button></button><button></button></div>
+<div aria-live="polite">
+<p id="sample"></p>
+<div id="chart"></div>
+<p id="finding"></p>
+</div>
+<small id="source"></small>
+</div>
+</section>
+<details id="explain"><summary>How to read the experiments</summary>
+<p>Directed-edge F₁ rewards finding the right connections with the right directions. Each graph receives equal weight. At the full budget, every graph has 500 observational samples and 32 interventional samples per target. Invalid outputs score zero.</p>
+<p>The five-graph studies use Asia, Sachs, Child, Alarm and MAGIC-NIAB. RQ3 uses the frozen benchmark samples. RQ2 and RQ4 use three simulated causal models per topology and warn that familiar names may be misleading. The paper reports context overflows separately. The Overall ranking below assigns them zero.</p></details>
+<section id="exercise" hidden>
+<div class="kicker">RQ4 · Hands-on example</div>
+<h2>Can a high score hide a missed discovery?</h2>
+<p>In this illustrative greenhouse example, a timer has replaced a heat sensor as the pump trigger. Start with the original graph. Can you recover the change while keeping the other five edges?</p>
 <article>
 <div class="line buttons" id="presets"><button data-mask="126">Copy original</button><button data-mask="125">Match edit</button><button data-mask="0">Clear edges</button><button id="anon" aria-pressed="false">Hide labels</button></div>
 <div class="grid"><div><svg viewBox="0 0 570 290" role="img" aria-label="Selected greenhouse edges, also listed as checkboxes"></svg><small>Solid arrows are predictions. Dashed arrows are unselected candidates.</small></div>
 <div><h3>Change the prediction</h3><div id="edits"></div><details><summary>Five unchanged edges</summary><div id="rest"></div></details></div></div>
 <div class="metrics" aria-live="polite"><div>Directed F₁<b></b></div><div>New edge recovered<b></b></div><div>Old edge retained<b></b></div></div>
-<p id="note" aria-live="polite"></p></article>
+<p id="note" aria-live="polite"></p></article></section>
 <section id="results"><div class="kicker">31 graph pairs / 558 evaluation cases</div>
 <h2>Results</h2>
-<p>Each graph carries equal weight. All comparisons use 500 observations and 32 interventional samples per target.</p>
+<p>Each graph carries equal weight. The leaderboard uses 500 observations and 32 interventional samples per target.</p>
 <div class="board"><div class="line buttons" id="tabs" role="group" aria-label="Graph set">
 <button>Overall · 31</button><button>CausalMix-Lite · 5</button><button>Shared context · 8</button><button>Commercial context · 21</button><button>Adaptation · 5</button></div>
 <p id="desc" aria-live="polite"></p>
@@ -59,6 +116,58 @@ footer{padding:28px 0 50px;color:#476562;font-size:14px}.buttons{gap:7px}
 </main>
 <script>
 const {toy,boards}={"toy": {"names": ["Sun", "Timer", "Heat", "Pump", "Water", "Growth"], "edges": [[1, 3], [2, 3], [0, 2], [3, 4], [2, 5], [4, 5], [0, 5]], "metrics": [[0.0, 0.0, 0.0], [28.6, 1.0, 0.0], [0.0, 0.0, 1.0], [25.0, 1.0, 1.0], [28.6, 0.0, 0.0], [50.0, 1.0, 0.0], [25.0, 0.0, 1.0], [44.4, 1.0, 1.0], [28.6, 0.0, 0.0], [50.0, 1.0, 0.0], [25.0, 0.0, 1.0], [44.4, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [28.6, 0.0, 0.0], [50.0, 1.0, 0.0], [25.0, 0.0, 1.0], [44.4, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [28.6, 0.0, 0.0], [50.0, 1.0, 0.0], [25.0, 0.0, 1.0], [44.4, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [80.0, 0.0, 0.0], [90.9, 1.0, 0.0], [72.7, 0.0, 1.0], [83.3, 1.0, 1.0], [28.6, 0.0, 0.0], [50.0, 1.0, 0.0], [25.0, 0.0, 1.0], [44.4, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [80.0, 0.0, 0.0], [90.9, 1.0, 0.0], [72.7, 0.0, 1.0], [83.3, 1.0, 1.0], [50.0, 0.0, 0.0], [66.7, 1.0, 0.0], [44.4, 0.0, 1.0], [60.0, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [80.0, 0.0, 0.0], [90.9, 1.0, 0.0], [72.7, 0.0, 1.0], [83.3, 1.0, 1.0], [66.7, 0.0, 0.0], [80.0, 1.0, 0.0], [60.0, 0.0, 1.0], [72.7, 1.0, 1.0], [80.0, 0.0, 0.0], [90.9, 1.0, 0.0], [72.7, 0.0, 1.0], [83.3, 1.0, 1.0], [80.0, 0.0, 0.0], [90.9, 1.0, 0.0], [72.7, 0.0, 1.0], [83.3, 1.0, 1.0], [90.9, 0.0, 0.0], [100.0, 1.0, 0.0], [83.3, 0.0, 1.0], [92.3, 1.0, 1.0]]}, "boards": [{"graphs": ["alarm", "andes", "arth150", "asia", "barley", "cancer", "child", "diabetes", "earthquake", "ecoli70", "hailfinder", "healthcare", "hepar2", "insurance", "link", "magic-irri", "magic-niab", "mehra-original", "mildew", "munin", "munin1", "munin2", "munin3", "munin4", "pathfinder", "pigs", "sachs", "sangiovese", "survey", "water", "win95pts"], "failed": 6, "nonconverged": 20, "rows": [["GIES", 0.5948224641069738, null, 31], ["HC-BIC", 0.5755808575119156, null, 31], ["TabCausal", 0.5371935878941653, null, 31], ["GPT-6-Astra", 0.5056687262195357, "60/63", 31, 21], ["GPT-6-Luna", 0.2713247409233295, "52/63", 31, 21], ["Qwen3-Next-80B-A3B-Thinking-FP8", 0.11560880194442415, "26/36", 31, 12], ["gpt-oss-120b", 0.07850029425471307, "17/24", 31, 8], ["Qwen3-4B-Thinking-2507", 0.06133342367585468, "20/36", 31, 12], ["Skywork-OR1-32B", 0.03889456527027685, "12/24", 31, 8], ["Qwen3.8-27B", 0.03225806451612903, "3/36", 31, 12], ["ENCO", 0.5822258499564953, null, 22]]}, {"graphs": ["asia", "cancer", "child", "earthquake", "sachs"], "failed": 0, "nonconverged": 4, "rows": [["GPT-6-Astra", 0.9834295900178253, "15/15", 5, 5], ["GIES", 0.8703506311360448, null, 5], ["HC-BIC", 0.8703506311360448, null, 5], ["GPT-6-Luna", 0.7766153291726047, "15/15", 5, 5], ["ENCO", 0.6223232323232323, null, 5], ["TabCausal", 0.6145504360138506, null, 5], ["Qwen3-Next-80B-A3B-Thinking-FP8", 0.43717115786883226, "9/15", 5, 5], ["gpt-oss-120b", 0.29348026902195934, "9/15", 5, 5], ["Skywork-OR1-32B", 0.20012066365007541, "6/15", 5, 5], ["Qwen3.8-27B", 0.2, "3/15", 5, 5], ["Qwen3-4B-Thinking-2507", 0.19004062853301024, "8/15", 5, 5]]}, {"graphs": ["asia", "cancer", "child", "earthquake", "healthcare", "insurance", "sachs", "survey"], "failed": 0, "nonconverged": 6, "rows": [["GPT-6-Astra", 0.966992038098068, "24/24", 8, 8], ["GIES", 0.7532992880006979, null, 8], ["HC-BIC", 0.7321004575913412, null, 8], ["GPT-6-Luna", 0.6874191909270173, "24/24", 8, 8], ["ENCO", 0.5997527935027935, null, 8], ["TabCausal", 0.550313316576052, null, 8], ["Qwen3-Next-80B-A3B-Thinking-FP8", 0.3950227318998396, "16/24", 8, 8], ["gpt-oss-120b", 0.30418864023701314, "17/24", 8, 8], ["Qwen3-4B-Thinking-2507", 0.17901145306919164, "12/24", 8, 8], ["Skywork-OR1-32B", 0.1507164404223228, "12/24", 8, 8], ["Qwen3.8-27B", 0.125, "3/24", 8, 8]]}, {"graphs": ["alarm", "asia", "barley", "cancer", "child", "earthquake", "ecoli70", "hailfinder", "healthcare", "hepar2", "insurance", "magic-irri", "magic-niab", "mehra-original", "mildew", "pathfinder", "sachs", "sangiovese", "survey", "water", "win95pts"], "failed": 3, "nonconverged": 16, "rows": [["GPT-6-Astra", 0.746463357752648, "60/63", 21, 21], ["GIES", 0.69605513772524, null, 21], ["HC-BIC", 0.6462726572280563, null, 21], ["TabCausal", 0.6307957786467602, null, 21], ["GPT-6-Luna", 0.4005269985058673, "52/63", 21, 21], ["ENCO", 0.5662131778237794, null, 18]]}, {"graphs": ["asia", "cancer", "child", "earthquake", "sachs"], "rows": [["HC-BIC", 0.8965480895915678, 1.0, 0.0, 0.7883982683982684]]}]}, $=id=>document.getElementById(id);
+// Published means from Section 6. The 31-graph ranking uses the live board definition.
+const questions=[
+ ['Can a frontier LLM outperform classical methods?', ['Paper · 21 graphs','Overall · 31 graphs'],
+ [['GPT-6-Astra vs. GIES · Full budget · Mean directed-edge F₁', [['Astra · metadata only',59.18],['GIES',69.61],['Astra · metadata + tables',74.65,1]],
+ 'With metadata alone, GPT-6-Astra trails GIES. Adding the sample tables puts it 5.04 percentage points ahead of GIES, the strongest data-only method on these graphs.','Paper §6.1 · Table 2 · Original labels, 500 observations and 32 interventions per target.'],
+ ['Fixed budget · Mean directed-edge F₁ · Context overflows score zero',
+ boards[0].rows.filter(r=>['GIES','GPT-6-Astra','HC-BIC','TabCausal'].includes(r[0])).map(r=>[r[0],100*r[1],r[0]==='GPT-6-Astra']),
+ 'GIES leads when all 31 graphs count. Ten full tables exceed GPT-6-Astra’s context window. These ten zeros lower its mean to 50.57%.','Public leaderboard · Four highest-ranked methods. See Results for every model.']]],
+ ['Do interventions help distinguish cause from effect?', ['Observations only','Add interventions'],
+ [['GPT-6-Astra · Five simulated systems · Anonymous labels',[['Skeleton F₁',75.19],['Directed-edge F₁',36.35],['Orientation accuracy',49.13,1]],
+ 'With 500 observations, GPT-6-Astra finds many connected pairs. It gets the direction right about half the time on pairs it recovers under both conditions.','Paper §6.2 · Table 3b · Skeleton F₁ ignores edge direction.'],
+ ['GPT-6-Astra · Same observations plus 32 interventions per target',[['Skeleton F₁',74.17],['Directed-edge F₁',54.13],['Orientation accuracy',73.93,1]],
+ 'Orientation accuracy rises from 49.13% to 73.93% while skeleton F₁ barely changes. Interventions mainly help identify which variable causes which.','Paper §6.2 · Table 3b · Orientation uses true adjacencies recovered in both conditions.']]],
+ ['When do variable names help?', ['Five reference graphs','Child example'],
+ [['GPT-6-Astra · Mean directed-edge F₁',[['Original · metadata',66.49],['Anonymous · tables',72.37],['Original · tables',83.81,1]],
+ 'Combining original labels and sample tables beats both alternatives on four of five graphs. On Asia, metadata alone already gives perfect recovery.','Paper §6.3 · Figure 6 · Both table prompts include metadata. Anonymization masks variable and state labels.'],
+ ['GPT-6-Astra · Child · Directed-edge F₁',[['Original · metadata',80],['Anonymous · tables',81.18],['Original · tables',98.67,1]],
+ 'On Child, adding samples to the original metadata raises F₁ by 18.67 points. Masking labels while keeping those samples drops F₁ to 81.18%.','Paper §6.3 · Same samples and column order for both table prompts.']]],
+ ['Do models follow the data when relationships change?', ['Before the edits','After the edits'],
+ [['GPT-6-Astra · Original samples · Original labels',[['New edges found ↑',0,1],['Old edges retained ↓',69.75]],
+ 'Before the edit, GPT-6-Astra predicts many edges that will be removed. Switch to the edited samples to see whether the predictions change.','Paper §6.4 · Figure 7 · The same added and removed edges are tracked in both conditions.'],
+ ['GPT-6-Astra · Edited samples · Same labels',[['New edges found ↑',52.13,1],['Old edges retained ↓',10.74]],
+ 'GPT-6-Astra drops most obsolete edges but finds only about half the new ones. GPT-6-Luna finds 2.48% of new edges. Try the graph exercise below.','Paper §6.4 · Figure 7 · Five simulated systems. Higher recall and lower retention indicate better adaptation.']]],
+ ['Can a model improve a graph estimated from data?', ['GPT-6-Astra','GPT-6-Luna'],
+ [['31 graphs · Graph-specific budgets · Mean directed-edge F₁',[['HC-BIC starting graph',53.89],['Direct prediction',62.63],['Revised graph',69.13,1]],
+ 'GPT-6-Astra improves on its own direct prediction by 6.50 points and on HC-BIC by 15.24 points.','Paper §6.5 · The revision prompt supplies the HC-BIC graph alongside the samples.'],
+ ['31 graphs · Graph-specific budgets · Mean directed-edge F₁',[['HC-BIC starting graph',53.89],['Direct prediction',27.27],['Revised graph',50.17,1]],
+ 'GPT-6-Luna gains 22.90 points over direct prediction, yet the revised graph still trails the starting graph by 3.72 points.','Paper §6.5 · HC-BIC uses the paper’s graph-specific budgets here.']]],
+ ['What makes compact tables useful?', ['Re-encode the same samples','Then add more samples'],
+ [['GPT-6-Astra · Ten reduced-budget graphs · F₁ gain over raw JSON',[['Packed rows',4.18],['Compact histogram',6.87,1],['Block dictionary',4.95]],
+ 'Changing only the encoding saves 75–78% of input tokens and improves recovery on average. On the 21 graphs where full tables fit, compact encodings instead lower mean F₁.','Paper §6.6 · Figure 9a · Gains in percentage points. Each encoding preserves the samples.'],
+ ['GPT-6-Astra · Same ten graphs · Additional F₁ gain from more samples',[['Packed rows',3.61],['Compact histogram',1.04,1],['Block dictionary',3.11]],
+ 'For each encoding, the extra samples help less than the initial change in format. Compact histograms gain 6.87 points from re-encoding and another 1.04 from adding samples.','Paper §6.6 · Figure 9a · Each gain is relative to the same encoding at the smaller budget.']]]
+];
+const menu=document.querySelectorAll('[data-q]'),options=document.querySelectorAll('#options button');
+function study(q,k=0){
+ const [title,labels,views]=questions[q], [sample,values,finding,source]=views[k];
+ menu.forEach((b,i)=>b.setAttribute('aria-pressed',i===q));
+ options.forEach((b,i)=>{b.textContent=labels[i];b.setAttribute('aria-pressed',i===k);b.onclick=()=>study(q,i)});
+ $('exercise').hidden=q!==3;
+ $('question').textContent=title;$('sample').textContent=sample;$('finding').textContent=finding;$('source').textContent=source;
+ $('chart').replaceChildren();
+ for(const [label,value,highlight] of values){
+  const row=document.createElement('div'),name=document.createElement('span'),rail=document.createElement('span'),fill=document.createElement('i'),number=document.createElement('b');
+  row.className=highlight?'measure highlight':'measure';rail.className='rail';
+  name.textContent=label;fill.style.width=(value/(q===5?8:100)*100)+'%';
+  number.textContent=q===5?'+'+value.toFixed(2)+' pp':value.toFixed(2)+'%';
+  rail.append(fill);row.append(name,rail,number);$('chart').append(row);
+ }
+}
+menu.forEach((b,i)=>b.onclick=()=>study(i));
+study(0);
 const xy=[[62,47],[62,239],[208,122],[208,239],[366,239],[508,122]];
 let mask=126, anon=false;
 const boxes=toy.edges.map(([a,b],i)=>{

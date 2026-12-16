@@ -1,5 +1,11 @@
 # CausalMix interactive benchmark
 
+The paper demo follows the six questions in Section 6. The two views per
+question use the published aggregates from Tables 2–3, Figures 6–7, the
+31-graph revision table and Figure 9. The alternative Overall view in RQ1
+uses the public leaderboard protocol. Update the published values in
+page.template when the manuscript changes.
+
 Open index.html locally or serve it as a static site. To regenerate it after
 installing the package, run `python site/build.py ../causalmixv1 site/index.html`
 from the code repository. The generator reads paper/model_scores.jsonl,
