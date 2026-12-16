@@ -29,3 +29,14 @@ Ranks use the displayed precision and require complete coverage. Scorable
 ENCO fits at the epoch limit count toward the mean. Diverged fits are excluded.
 The adaptation view uses only verified modified Lite references. It covers
 five pairs out of the 31 in the full adaptation submission track.
+
+## Interactive Figure 1
+
+Open `index.html#figure1` to compare recovery by graph size. The standalone
+`figure1.json` contains graph descriptors, paper budgets and grouped means.
+Selecting a square shows that graph’s budget and highlights its size group.
+Selecting a dot shows the precise group mean and number of graphs processed.
+The order of the two values for each data-only method is mean F1 (fraction)
+and count. LLM entries append the fixed-budget mean and count. Missing
+paper means are null. The fixed view assigns zero to context overflows.
+ENCO means use completed fits only. Only complete coverage qualifies for bold.

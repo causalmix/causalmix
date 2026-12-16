@@ -85,5 +85,18 @@ def results(root):
 
 
 if __name__=='__main__':
-    payload = json.dumps(dict(toy=toy(),boards=results(Path(sys.argv[1]))),allow_nan=False).replace('<',r'\u003c')
+    boards = results(Path(sys.argv[1]))
+    figure = json.loads((HERE/'figure1.json').read_text())
+    sizes = [sum(g['group']==i for g in figure['graphs']) for i in range(3)]
+    if sizes != [7,13,11] or len(figure['rows']) != 11:
+        raise ValueError('Unexpected Figure 1 inventory')
+    overall = {r[0]:r for r in boards[0]['rows']}
+    for row in figure['rows']:
+        ref, = [r for name,r in overall.items() if name.startswith(row['name'])]
+        groups = row['groups']
+        weights = sizes if row['llm'] else [g[1] for g in groups]
+        weighted = sum(g[-2]*n for g,n in zip(groups,weights))/sum(weights)
+        if abs(ref[1]-weighted)>1e-9 or sum(g[-1] for g in groups)!=ref[-1]:
+            raise ValueError('Figure 1 fixed-budget mismatch for '+row['name'])
+    payload = json.dumps(dict(toy=toy(),boards=boards,figure=figure),allow_nan=False).replace('<',r'\u003c')
     Path(sys.argv[2]).write_text((HERE/'page.template').read_text().replace('__PAYLOAD__',payload))
