@@ -101,6 +101,11 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 #figure2{scroll-margin-top:15px}
 .exampleControls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 #exampleTitle{color:#09655c;font-weight:650;margin-top:18px;border-top:1px solid #dde6e3;padding-top:14px}
+#figure2 [hidden]{display:none}
+#sampleControls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin-top:14px;font-size:14px}
+#sampleControls label{cursor:pointer}
+#holdOther{accent-color:#09655c}
+.sharedMeta .sampleGrid{margin-top:8px;border-top:1px solid #cbd9d6;padding-top:6px}
 #compareRule{font-size:15px;color:#415e61;margin:5px 0 16px}
 .promptPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:center;font-size:14px;margin-bottom:8px}
 .promptPair>div{display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:5px;border:1px solid #d6dfdb;border-radius:12px;padding:12px}
@@ -202,8 +207,12 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 <p>Compare two prompts for the same graph. Each model gets the same variable names and task instructions in both prompts. Choose which evidence to add.</p>
 <div class="board">
 <div class="exampleControls">
-<div class="line buttons" role="group" aria-label="Evidence to add"><button id="addRows">Add sample rows</button><button id="addMeta">Add metadata</button></div>
-<div class="line buttons" role="group" aria-label="Data type"><button id="categoricalExample">Categorical</button><button id="mixedExample">Mixed</button><button id="continuousExample">Continuous</button></div>
+<div class="line buttons" role="group" aria-label="Evidence to add"><button id="addRows">Add sample rows</button><button id="byType">By sample type</button></div>
+<div id="dataTypes" class="line buttons" role="group" aria-label="Data type"><button id="categoricalExample">Categorical</button><button id="mixedExample">Mixed</button><button id="continuousExample">Continuous</button></div>
+</div>
+<div id="sampleControls" hidden>
+<div class="line buttons" role="group" aria-label="Sample type to add"><button id="obs">Observational</button><button id="int">Interventional</button></div>
+<label><input type="checkbox" id="holdOther"> <span id="holdLabel"></span></label>
 </div>
 <div id="exampleTitle" aria-live="polite"></div>
 <div id="compareRule"></div>
@@ -213,8 +222,8 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 </div>
 <small>Three variables shown. Orange highlights the added evidence. Sample values are illustrative.</small>
 <div id="pairResults" aria-live="polite"></div>
-<small>Mean directed-edge F₁ over three responses per condition. Changes use unrounded scores and are shown in percentage points.</small>
-<details class="practice"><summary>Try scoring a prediction on the three-variable excerpt</summary>
+<small id="pairNote"></small>
+<details id="practice" class="practice"><summary>Try scoring a prediction on the three-variable excerpt</summary>
 <div class="asiaFlow">
 <div><h3>Reference graph</h3><div id="asiaTruth"></div><small>Hidden from the predictor</small></div>
 <div><h3>Your prediction</h3><div id="asiaGuess"></div>
@@ -461,42 +470,64 @@ function asiaDiagram(id,t,b){
  $(id).innerHTML='<svg viewBox="0 0 200 132" role="img" aria-label="'+desc+'"><defs><marker id="'+id+'Tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#116d93"/></marker></defs>'+edge(36,t)+edge(164,b)+node(36,25,a)+node(164,25,bLabel)+node(100,103,c)+'</svg>';
 }
 const typeKeys=['categoricalExample','mixedExample','continuousExample'];
-let example, addingRows=true;
-function compareEvidence(rowsMode){
- addingRows=rowsMode;
- $('pairQuestion').textContent=addingRows?"What changes when we add sample rows?":"What changes when we add metadata?";
- $('addRows').setAttribute('aria-pressed',String(addingRows));
- $('addMeta').setAttribute('aria-pressed',String(!addingRows));
- const {nodes,title,rows,meta,results}=example, labels=example.labels||nodes, names=example.names||nodes;
- $('exampleTitle').textContent=title+' · '+(addingRows?'Effect of sample rows':'Effect of metadata');
- $('compareRule').textContent=addingRows?
- 'Both prompts include the same metadata. Only the second includes observations and samples with known intervention targets.':
- 'Neither prompt includes sample rows. The second adds variable types, encodings and the intervention protocol.';
- $('beforeTitle').textContent=addingRows?'Metadata only':'Names only';
- $('afterTitle').textContent=addingRows?'Metadata + tables':'Metadata only';
- const shared='<div class="asiaNames">'+names.map(n=>'<span>'+n+'</span>').join('')+'</div>'+
-   (addingRows?'<div class="sharedMeta">'+meta+'</div>':'');
- const table='<div class="sampleGrid"><b>Sample</b>'+labels.map(n=>'<b>'+n+'</b>').join('')+
-   rows.map((row,j)=>'<span>'+(j?'Intervene on '+labels[0]:'Observed')+'</span>'+
-     row.map(v=>'<span>'+v+'</span>').join('')).join('')+'</div>';
- $('beforePrompt').innerHTML=shared+'<div class="absent">'+(addingRows?'No sample rows':'No metadata')+'</div>';
- $('afterPrompt').innerHTML=shared+'<div class="added">'+(addingRows?table:meta)+'</div>';
- const i=addingRows?1:0;
+let example, byType=false, addObservations=true;
+function sampleGrid(ex,mask){
+ const labels=ex.labels||ex.nodes;
+ return '<div class="sampleGrid"><b>Sample</b>'+labels.map(n=>'<b>'+n+'</b>').join('')+
+   ex.rows.map((row,j)=>mask&(1<<j)?'<span>'+(j?'Intervene on '+labels[0]:'Observed')+'</span>'+
+     row.map(v=>'<span>'+v+'</span>').join(''):'').join('')+'</div>';
+}
+function compareEvidence(){
+ const ex=byType?excerpts.examples[0]:example;
+ const added=byType?(addObservations?1:2):3;
+ const fixed=byType&&$('holdOther').checked?3-added:0;
+ const source=addObservations?'observational':'interventional';
+ const other=addObservations?'interventional':'observational';
+ const budgets=['(0, 0)','(500, 0)','(0, 32)','(500, 32)'];
+ const names=['Metadata only','Observations only','Interventions only','Both sample types'];
+ $('addRows').setAttribute('aria-pressed',String(!byType));
+ $('byType').setAttribute('aria-pressed',String(byType));
+ $('dataTypes').hidden=byType;
+ $('sampleControls').hidden=!byType;
+ $('practice').hidden=byType;
+ $('obs').setAttribute('aria-pressed',String(addObservations));
+ $('int').setAttribute('aria-pressed',String(!addObservations));
+ $('holdLabel').textContent='Include '+other+' samples in both prompts';
+ $('pairQuestion').textContent=byType?'What do '+source+' samples contribute?':'What changes when we add sample rows?';
+ $('exampleTitle').textContent=byType?'Asia illustration · Add '+source+' samples':ex.title+' · Effect of sample rows';
+ $('compareRule').textContent=byType?
+  'Both prompts contain the same metadata. '+(fixed?'Both also contain the same '+other+' samples.':'Neither contains '+other+' samples.')+
+  ' Only the second includes '+(addObservations?'500 observations.':'32 interventional samples per target.'):
+  'Both prompts include the same metadata. Only the second includes observations and samples with known intervention targets.';
+ $('beforeTitle').textContent=names[fixed];
+ $('afterTitle').textContent=byType?names[fixed+added]:'Metadata + tables';
+ const shared='<div class="asiaNames">'+(ex.names||ex.nodes).map(n=>'<span>'+n+'</span>').join('')+'</div>'+
+  '<div class="sharedMeta">'+ex.meta+(fixed?sampleGrid(ex,fixed):'')+'</div>';
+ $('beforePrompt').innerHTML=shared+'<div class="absent">'+(fixed?'No '+source+' samples':'No sample rows')+'</div>';
+ $('afterPrompt').innerHTML=shared+'<div class="added">'+sampleGrid(ex,added)+'</div>';
  const pct=x=>(100*x).toFixed(2)+'%';
- $('pairResults').innerHTML='<h3>'+title+' · Full graph'+(addingRows?' · Tables contain 500 observations and 32 interventional samples per target':'')+'</h3>'+
-  '<div class="pairGrid"><b>Model</b><b>'+$('beforeTitle').textContent+'</b><b>'+$('afterTitle').textContent+'</b><b>Change</b>'+
+ const results=byType?excerpts.sampleStudy:ex.results;
+ const heading=byType?'Five-graph mean · Original labels · Table 3 study':ex.title+' · Full graph · Tables contain 500 observations and 32 interventional samples per target';
+ $('pairResults').innerHTML='<h3>'+heading+'</h3>'+
+  '<div class="pairGrid"><b>Model</b><b>'+$('beforeTitle').textContent+(byType?'<br>'+budgets[fixed]:'')+'</b><b>'+$('afterTitle').textContent+(byType?'<br>'+budgets[fixed+added]:'')+'</b><b>Change</b>'+
   Object.entries(results).map(([model,scores])=>{
-   const a=scores[i],b=scores[i+1],diff=(b-a)*100;
+   const a=scores[fixed],b=scores[byType?fixed+added:1],diff=(b-a)*100;
    return '<strong>'+model+'</strong><span>'+pct(a)+'</span><span>'+pct(b)+'</span><strong class="'+(diff<0?'loss':'gain')+'">'+(diff>0?'+':'')+diff.toFixed(2)+' pp</strong>';
   }).join('')+'</div>';
+ $('pairNote').textContent=(byType?
+  'Budgets give observations and interventional samples per target. Scores average directed-edge F₁ across Asia, Sachs, Child, Alarm and MAGIC-NIAB. This study used new simulated mechanisms and warned both models that familiar labels could be misleading. Each graph has three metadata-only responses and nine responses per sample budget.':
+  'Mean directed-edge F₁ over three responses per condition.')+' Changes use unrounded scores and are shown in percentage points.';
 }
-$('addRows').onclick=()=>compareEvidence(true);
-$('addMeta').onclick=()=>compareEvidence(false);
+$('addRows').onclick=()=>{byType=false;compareEvidence()};
+$('byType').onclick=()=>{byType=true;compareEvidence()};
+$('obs').onclick=()=>{addObservations=true;compareEvidence()};
+$('int').onclick=()=>{addObservations=false;compareEvidence()};
+$('holdOther').onchange=compareEvidence;
 function chooseExample(i){
  example=excerpts.examples[i];
  typeKeys.forEach((key,j)=>$(key).setAttribute('aria-pressed',String(i===j)));
  const {nodes}=example, labels=example.labels||nodes, names=example.names||nodes;
- compareEvidence(addingRows);
+ compareEvidence();
  ['asiaT','asiaB'].forEach((key,j)=>{
    const select=$(key), a=labels[j], b=labels[2], prev=select.selectedIndex;
    select.setAttribute('aria-label',names[j]+' and '+names[2]);

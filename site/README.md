@@ -44,8 +44,9 @@ ENCO means use completed fits only. Only complete coverage qualifies for bold.
 Figure 2 (`#figure2`) uses Asia (categorical), Healthcare (mixed), and
 MAGIC-IRRI (continuous). The build verifies variable types and edges
 against v1. Two illustrative rows per example show the different value
-formats. Compare metadata only with metadata + tables, or names only
-with metadata only. The paired scores in build.py are full-graph means
-over three responses per condition from the paper's reported conditions.
-Differences are computed before rounding. The expandable scoring exercise
-uses the shared three-variable topology and never changes these results.
+formats. The first tab compares metadata with and without sample rows
+on each full graph. The second uses Asia to illustrate the separate
+five-graph study in Table 3. Add observations or interventions, optionally
+holding the other sample type fixed. The original-label means in build.py
+come from the paper's intervention_scores, with equal weight per graph.
+Differences use unrounded scores. The scoring exercise is independent.

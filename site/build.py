@@ -40,11 +40,11 @@ def figure2(root):
              types=['continuous'] * 3, meta='All three variables take continuous values.',
              rows=[[21.52, 93.14, 98.07], [18.34, 91.78, 95.61]])
     ]
-    # Full-graph mean directed F1 from the paper (names, metadata, metadata + tables).
+    # Full-graph mean directed F1 from the paper (metadata, metadata + tables).
     scores = {
-        'asia': {'GPT-6-Astra': [0.8333333333333334, 1.0, 1.0], 'GPT-6-Luna': [0.9607843137254902, 1.0, 0.9803921568627451]},
-        'healthcare': {'GPT-6-Astra': [0.0, 0.35353535353535354, 0.9666666666666667], 'GPT-6-Luna': [0.4444444444444444, 0.1717171717171717, 0.563081798375916]},
-        'magic-irri': {'GPT-6-Astra': [0.0927720140615622, 0.09842564276815041, 0.298476423586169], 'GPT-6-Luna': [0.07968059802922188, 0.04938695018434365, 0.10065873496000538]},
+        'asia': {'GPT-6-Astra': [1.0, 1.0], 'GPT-6-Luna': [1.0, 0.9803921568627451]},
+        'healthcare': {'GPT-6-Astra': [0.35353535353535354, 0.9666666666666667], 'GPT-6-Luna': [0.1717171717171717, 0.563081798375916]},
+        'magic-irri': {'GPT-6-Astra': [0.09842564276815041, 0.298476423586169], 'GPT-6-Luna': [0.04938695018434365, 0.10065873496000538]},
     }
     for example in examples:
         example['results'] = scores[example['graph']]
@@ -55,7 +55,12 @@ def figure2(root):
         excerpt = [e for e in target['directed_edges'] if set(e) <= set(nodes)]
         if excerpt != [nodes[1:]] or [metadata['metadata']['variable_types'][v] for v in nodes] != example['types']:
             raise ValueError('Unexpected Figure 2 excerpt for ' + graph)
-    return dict(examples=examples, scores=list(excerpt_scores()))
+    # Table 3 study, original labels. Metadata, observations, interventions, both.
+    sample_study = {
+        'GPT-6-Astra': [0.2974756729838874, 0.6106965119185245, 0.732295513566412, 0.7064141566265705],
+        'GPT-6-Luna': [0.44869894533931287, 0.4407526967515419, 0.46163079116379574, 0.47926025291849567],
+    }
+    return dict(examples=examples, sampleStudy=sample_study, scores=list(excerpt_scores()))
 
 
 def excerpt_scores():
