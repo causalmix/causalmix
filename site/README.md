@@ -1,10 +1,15 @@
 # CausalMix interactive benchmark
 
-The paper demo follows the six questions in Section 6. The two views per
-question use the published aggregates from Tables 2–3, Figures 6–7, the
+The paper demo follows the six questions in Section 6. The 13 views across six questions use the published aggregates from Tables 2–3, Figures 6–7, the label analysis in §6.4, the
 31-graph revision table and Figure 9. The alternative Overall view in RQ1
 uses the public leaderboard protocol. Update the published values in
 page.template when the manuscript changes.
+
+The opening compares three distinct experiments. The links `#rq1`,
+`#rq2-interventions` and `#rq4-labels` open the corresponding evidence.
+`#rq1-overall` shows the fixed-budget comparison. `#try-edit` opens the
+illustrative greenhouse exercise. The GIES reference stays fixed as the
+evidence given to GPT-6-Astra changes.
 
 Open index.html locally or serve it as a static site. To regenerate it after
 installing the package, run `python site/build.py ../causalmixv1 site/index.html`
