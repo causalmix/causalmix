@@ -41,7 +41,7 @@ python -m causalmix.evaluate "$DATA" predictions.jsonl --track full --replicates
 ```
 
 In Python, use `from causalmix.tracks import select` and iterate over
-`select(suite, "full")` in place of the tutorial's two-world case selection.
+`select(suite, "full")` as shown in the tutorial.
 Produce one JSON object per case and replicate with `case_id`, `replicate`
 (1-based) and `prediction`. Send only the prompt messages and response schema
 to the model. For adaptation, use independent conversations and pair runs by
