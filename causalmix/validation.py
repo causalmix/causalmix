@@ -62,7 +62,10 @@ def verify_indexes(suite):
         raise ValueError('Lite catalog mismatch')
     result = evaluate(suite.cases(lite=True,labels='original',encoding='raw',regime='combined'),
                       rows('references/hc_bic_lite.jsonl'))
-    if result != read('references/hc_bic_lite.json'):
+    expected_scores = read('references/hc_bic_lite.json')
+    # The original Lite reference predates context accounting. HC-BIC uses no LLM.
+    expected_scores.setdefault('context_exceeded_cases', 0)
+    if result != expected_scores:
         raise ValueError('HC-BIC reference scores differ')
     if lite:
         for c in cases:
