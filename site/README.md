@@ -37,6 +37,10 @@ Open `index.html#figure1` to compare recovery by graph size. The standalone
 Choose a size group to see methods sorted by mean directed F1. Methods
 with partial coverage appear separately. Select a method for its exact
 score or expand the graph inventory to inspect individual budgets.
+When opened, the inventory loads the selected SVG directly from the
+[bnlearn catalog](https://www.bnlearn.com/bnrepository/). Diagrams require
+an internet connection. Use + and − to zoom, scroll to pan, and Fit to
+reset. The site does not bundle benchmark target files.
 The order of the two values for each data-only method is mean F1 (fraction)
 and count. LLM entries append the fixed-budget mean and count. Missing
 paper means are null. The fixed view assigns zero to context overflows.

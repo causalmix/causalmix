@@ -87,7 +87,18 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 .rankrow.empty i{background:none}
 .partial{margin-top:9px;padding:9px 12px 4px;border-top:1px solid #ccdcd8;font-size:14px;color:#476562}
 #scoreInfo,#graphInfo{background:#edf5f2;margin:12px 0 8px;padding:12px;font-size:15px;border-radius:8px}
+#networkLayout{display:grid;grid-template-columns:2fr 3fr;gap:20px;align-items:start}
+#networkViewer{min-width:0}
+#networkPane{overflow:auto;aspect-ratio:1;max-height:590px;border:1px solid #d6dfdb;border-radius:10px;background:white}
+#networkImage{display:block;object-fit:contain;width:100%;height:100%}
+#networkImage[hidden],#networkStatus:empty{display:none}
+#networkStatus{padding:16px;color:#476562}
+#networkViewer .line{justify-content:space-between;margin:8px 0}
+#networkViewer button{padding:7px 12px}
+#networkViewer button:disabled{opacity:.45;cursor:default}
+#networkViewer small{display:block;margin-top:6px}
 #inventory{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:780px){#networkLayout{grid-template-columns:1fr;gap:8px}#networkViewer{scroll-margin:8px}}
 #inventory b{width:100%;margin-top:10px;font-size:14px}
 #inventory button{padding:7px 10px;font-weight:500}
 #figure1 details{border-top:1px solid #dae4e0;margin:16px 0 0;padding-top:12px}
@@ -207,9 +218,19 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 <div class="sizeplot" id="sizeplot" role="group" aria-label="Mean directed-edge F₁ and graphs processed"></div>
 <div id="scoreInfo" aria-live="polite"></div>
 <small>Select a method for its exact score. Each graph carries equal weight. Invalid responses score zero.</small>
-<details><summary>Explore 31 graphs and their sample budgets</summary>
+<details id="networkExplorer"><summary>Explore 31 graphs and their sample budgets</summary>
 <div id="graphInfo" aria-live="polite"></div>
-<div id="inventory" role="group" aria-label="Select a reference graph"></div></details>
+<div id="networkLayout">
+<div id="inventory" role="group" aria-label="Select a reference graph"></div>
+<div id="networkViewer">
+<div class="line"><h3 id="networkName"></h3><div class="line buttons" role="group" aria-label="Diagram zoom">
+<button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomFit" aria-label="Fit graph to view">Fit</button><button id="zoomIn" aria-label="Zoom in">+</button>
+</div></div>
+<div id="networkPane" tabindex="0" role="region" aria-label="Scrollable network diagram">
+<div id="networkStatus" role="status"></div><img id="networkImage" hidden referrerpolicy="no-referrer" alt="">
+</div>
+<small><a id="networkLink" target="_blank" rel="noopener noreferrer">Open full diagram on bnlearn ↗</a> · Zoom in and scroll to inspect edges.</small>
+</div></div></details>
 </div>
 </section>
 <section id="figure2">
@@ -326,8 +347,46 @@ let fixed=false,chosenGraph=null,currentSize=0,chosenScore=0;
 function element(tag,parent,cls='',text=''){
  const node=document.createElement(tag);node.className=cls;node.textContent=text;parent.append(node);return node;
 }
+// Load only the selected diagram, directly from the public network catalog.
+const catalog='https://www.bnlearn.com/bnrepository/';
+function diagramURL(g){
+ const name=g.name==='Munin (full)'?'munin':g.name.toLowerCase();
+ const folder=/^munin[1-4]$/.test(name)?'munin4':name;
+ return catalog+(name==='mehra-original'?'mehra/mehra-complete':folder+'/'+name)+'.svg';
+}
+let zoom=1,displayedGraph=null;
+function setZoom(next){
+ const pane=$('networkPane'),ratio=next/zoom;
+ const x=(pane.scrollLeft+pane.clientWidth/2)*ratio-pane.clientWidth/2;
+ const y=(pane.scrollTop+pane.clientHeight/2)*ratio-pane.clientHeight/2;
+ zoom=next;
+ $('networkImage').style.width=(100*zoom)+'%';
+ $('networkImage').style.height=(100*zoom)+'%';
+ pane.scrollLeft=x;pane.scrollTop=y;
+ $('zoomOut').disabled=zoom<=1;
+ $('zoomIn').disabled=zoom>=16;
+ $('zoomFit').textContent=zoom===1?'Fit':'Fit · '+zoom+'×';
+}
+$('zoomIn').onclick=()=>setZoom(Math.min(16,zoom*2));
+$('zoomOut').onclick=()=>setZoom(Math.max(1,zoom/2));
+$('zoomFit').onclick=()=>setZoom(1);
+function showNetwork(g){
+ if(displayedGraph===g)return;
+ displayedGraph=g;
+ const image=$('networkImage'),status=$('networkStatus');
+ $('networkName').textContent=g.name;
+ $('networkLink').href=diagramURL(g);
+ image.hidden=true;
+ status.textContent='Loading '+g.name+'…';
+ image.onload=()=>{status.textContent='';image.hidden=false;setZoom(1)};
+ image.onerror=()=>{status.textContent='Diagram unavailable. Try the bnlearn link below.'};
+ image.alt=g.name+' reference network with '+g.nodes+' variables and '+g.edges+' directed edges';
+ image.src=diagramURL(g);
+}
+$('networkExplorer').ontoggle=()=>{if($('networkExplorer').open)showNetwork(chosenGraph)};
 function inspectGraph(g){
  chosenGraph=g;
+ if($('networkExplorer').open)showNetwork(g);
  graphKeys.forEach(([graph,key])=>key.setAttribute('aria-pressed',graph===g));
  const [n,m]=fixed?[500,32]:g.budget;
  $('graphInfo').textContent=g.name+' · '+g.family+' · '+g.nodes.toLocaleString('en-US')+' variables · '+g.edges.toLocaleString('en-US')+' edges · LLM budget of '+n+' observations and '+m+' interventional samples per target.';
@@ -337,7 +396,12 @@ for(const family of ['Categorical','Mixed','Continuous']){
  element('b',$('inventory'),'',family+' ('+members.length+')');
  members.forEach(g=>{
   const btn=element('button',$('inventory'),'',g.name);
-  btn.onclick=()=>inspectGraph(g);graphKeys.push([g,btn]);
+  btn.onclick=()=>{
+   inspectGraph(g);
+   if(typeof matchMedia==='function'&&matchMedia('(max-width:780px)').matches)
+    $('networkViewer').scrollIntoView({block:'nearest'});
+  };
+  graphKeys.push([g,btn]);
  });
 }
 function entry(row,j){
