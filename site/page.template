@@ -101,19 +101,41 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 #figure2{scroll-margin-top:15px}
 .exampleControls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 #exampleTitle{color:#09655c;font-weight:650;margin-top:18px;border-top:1px solid #dde6e3;padding-top:14px}
-#asiaRows{font-variant-numeric:tabular-nums}
-#asiaRows span:first-of-type,#asiaRows span:nth-of-type(5){line-height:1.3}
-@media(max-width:480px){.exampleControls .buttons{display:grid;width:100%;grid-template-columns:repeat(3,1fr);gap:4px}.exampleControls button{height:100%;padding:7px 2px;font-size:12px}.asiaNames{font-size:12px}.asiaChoices select{min-width:0;max-width:48%}}
+#compareRule{font-size:15px;color:#415e61;margin:5px 0 16px}
+.promptPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:center;font-size:14px;margin-bottom:8px}
+.promptPair>div{display:grid;grid-template-rows:subgrid;grid-row:span 4;gap:5px;border:1px solid #d6dfdb;border-radius:12px;padding:12px}
+#beforePrompt,#afterPrompt{display:contents}
+.promptPair h3{font-size:18px;align-self:center;padding-bottom:6px}
+.sharedMeta,.added,.absent,.asiaNames{display:grid;align-content:center;border-radius:6px;padding:9px 5px}
+.asiaNames{grid-template-columns:repeat(3,1fr);background:#e6f3fb;color:#115984;font-weight:600}
+.sharedMeta{background:#f2f5f5}
+.absent,.added{grid-row:span 1}
+.absent{border:1px dashed #c7d5d2;color:#506967}
+.added{background:#fff2e6;color:#8c3e0f}
+.sampleGrid{display:grid;grid-template-columns:2.3fr repeat(3,1fr);gap:3px;font-variant-numeric:tabular-nums}
+#pairResults{margin:20px 0 8px}
+#pairResults h3{font-size:17px;line-height:1.4;letter-spacing:-.02em}
+.pairGrid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;text-align:right;font-variant-numeric:tabular-nums;margin-top:8px}
+.pairGrid>*{padding:8px;border-bottom:1px solid #d6dfdb;align-content:center}
+.pairGrid>:nth-child(4n+1){text-align:left}
+.pairGrid b{font-size:14px;color:#415e61;background:#f3f7f6}
+.pairGrid .gain{color:#09655c}.pairGrid .loss{color:#903f0b}
+.practice{margin-top:16px;border-top:1px solid #dde6e3;padding-top:14px}
+.practice summary{cursor:pointer;color:#09655c;font-weight:650}
+@media(max-width:640px){
+.exampleControls .buttons{display:grid;width:100%;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
+.exampleControls button{padding:7px 2px;font-size:12px}
+.promptPair{font-size:12px;gap:6px}.promptPair>div{padding:6px}.promptPair h3{font-size:15px}
+.asiaNames{grid-template-columns:1fr}.sampleGrid{grid-template-columns:repeat(3,1fr);font-size:11px}
+.sampleGrid>:nth-child(4n+1){grid-column:1/-1;font-weight:650}
+.sampleGrid>:first-child{display:none}
+.pairGrid,.pairGrid b{font-size:12px}.pairGrid>*{padding:6px 1px}
+.asiaChoices select{min-width:0;max-width:48%}}
 .asiaFlow,.asiaScores{display:grid;gap:20px;text-align:center;font-size:14px}
-.asiaFlow{grid-template-columns:1fr 1.6fr 1.15fr;margin:22px 0}
+.asiaFlow{grid-template-columns:1fr 1fr;margin:22px 0}
 .asiaFlow h3{font-size:18px;margin-bottom:14px}
 .asiaFlow svg{max-width:200px;margin:auto}
 .asiaFlow>div+div{border-left:1px solid #dde6e3;padding-left:20px}
-.asiaNames{display:flex;justify-content:space-evenly;background:#e6f3fb;color:#115984;font-weight:600;border-radius:7px}
-#asiaPrompt>*{padding:8px 0;margin:4px auto}
-#asiaMetaText{background:#f2f5f5}
-#asiaRows:not([hidden]){display:grid;grid-template-columns:2.3fr repeat(3,1fr);background:#fff3e9;color:#903f0b;row-gap:4px}
-#asiaPrompt small{display:block}
 .asiaChoices{display:flex;justify-content:center;gap:5px}
 .asiaChoices select{padding:6px 3px}
 .asiaScores{background:#edf6f3;padding:16px;grid-template-columns:1.3fr 1fr .7fr 3fr;align-items:center;border-radius:10px;margin-bottom:14px}
@@ -176,26 +198,26 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 </section>
 <section id="figure2">
 <div class="kicker">Figure 2 · Interactive</div>
-<h2>From simulated samples to a predicted graph</h2>
-<p>Choose a data type and a prompt, then edit the predicted graph. The sample rows and starting predictions are illustrative.</p>
+<h2 id="pairQuestion">What changes when we add sample rows?</h2>
+<p>Compare two prompts for the same graph. Each model gets the same variable names and task instructions in both prompts. Choose which evidence to add.</p>
 <div class="board">
 <div class="exampleControls">
+<div class="line buttons" role="group" aria-label="Evidence to add"><button id="addRows">Add sample rows</button><button id="addMeta">Add metadata</button></div>
 <div class="line buttons" role="group" aria-label="Data type"><button id="categoricalExample">Categorical</button><button id="mixedExample">Mixed</button><button id="continuousExample">Continuous</button></div>
-<div class="line buttons" role="group" aria-label="Evidence in the prompt">
-<button id="asiaNames">Names only</button><button id="asiaMeta">Metadata only</button><button id="asiaTables">Metadata + tables</button>
-</div>
 </div>
 <div id="exampleTitle" aria-live="polite"></div>
+<div id="compareRule"></div>
+<div class="promptPair">
+<div><h3 id="beforeTitle"></h3><div id="beforePrompt"></div></div>
+<div><h3 id="afterTitle"></h3><div id="afterPrompt"></div></div>
+</div>
+<small>Three variables shown. Orange highlights the added evidence. Sample values are illustrative.</small>
+<div id="pairResults" aria-live="polite"></div>
+<small>Mean directed-edge F₁ over three responses per condition. Changes use unrounded scores and are shown in percentage points.</small>
+<details class="practice"><summary>Try scoring a prediction on the three-variable excerpt</summary>
 <div class="asiaFlow">
-<div><h3>1 · Causal model</h3><div id="asiaTruth"></div><small>Hidden from the predictor</small></div>
-<div><h3>2 · What the predictor sees</h3>
-<div id="asiaPrompt" aria-live="polite">
-<div class="asiaNames" id="exampleNames"></div>
-<div id="asiaMetaText"></div>
-<div id="asiaRows"></div>
-<small id="asiaNote"></small>
-</div></div>
-<div><h3>3 · Your prediction</h3><div id="asiaGuess"></div>
+<div><h3>Reference graph</h3><div id="asiaTruth"></div><small>Hidden from the predictor</small></div>
+<div><h3>Your prediction</h3><div id="asiaGuess"></div>
 <div class="asiaChoices">
 <select id="asiaT"></select><select id="asiaB"></select>
 </div></div>
@@ -206,7 +228,7 @@ h1{max-width:990px;font-size:clamp(30px,4.2vw,46px)}
 <div>SHD<strong id="asiaShd"></strong></div>
 <div id="asiaExplain"></div>
 </div>
-<div class="line"><small>Scores cover the three variables shown. Switching prompts keeps your prediction fixed.</small><button id="asiaReset">Reset example</button></div>
+<div class="line"><small>Your edits affect only this exercise.</small><button id="asiaReset">Reset example</button></div></details>
 </div>
 </section>
 <section id="results"><div class="kicker">31 graph pairs / 558 evaluation cases</div>
@@ -228,14 +250,14 @@ const {toy,boards,figure,excerpts}=__PAYLOAD__, $=id=>document.getElementById(id
 const questions=[
  ['Can a frontier LLM outperform classical methods?', ['Paper · 21 graphs','Overall · 31 graphs'],
  [['GPT-6-Astra vs. GIES · Full budget · Mean directed-edge F₁', [['Astra · metadata only',59.18],['GIES',69.61],['Astra · metadata + tables',74.65,1]],
- 'With metadata alone, GPT-6-Astra trails GIES. Adding the sample tables puts it 5.04 percentage points ahead of GIES, the strongest data-only method on these graphs.','Paper §6.1 · Table 2 · Original labels, 500 observations and 32 interventions per target.'],
+ 'With metadata alone, GPT-6-Astra trails GIES. Adding the sample tables puts it 5.04 percentage points ahead of GIES, the strongest data-only method on these graphs.','Paper §6.1 · Table 2 · Original labels, 500 observations and 32 interventional samples per target.'],
  ['Fixed budget · Mean directed-edge F₁ · Context overflows score zero',
  boards[0].rows.filter(r=>['GIES','GPT-6-Astra','HC-BIC','TabCausal'].includes(r[0])).map(r=>[r[0],100*r[1],r[0]==='GPT-6-Astra']),
  'GIES leads when all 31 graphs count. Ten full tables exceed GPT-6-Astra’s context window. These ten zeros lower its mean to 50.57%.','Public leaderboard · Four highest-ranked methods. See Results for every model.']]],
  ['Do interventions help distinguish cause from effect?', ['Observations only','Add interventions'],
  [['GPT-6-Astra · Five simulated systems · Anonymous labels',[['Skeleton F₁',75.19],['Directed-edge F₁',36.35],['Orientation accuracy',49.13,1]],
  'With 500 observations, GPT-6-Astra finds many connected pairs. It gets the direction right about half the time on pairs it recovers under both conditions.','Paper §6.2 · Table 3b · Skeleton F₁ ignores edge direction.'],
- ['GPT-6-Astra · Same observations plus 32 interventions per target',[['Skeleton F₁',74.17],['Directed-edge F₁',54.13],['Orientation accuracy',73.93,1]],
+ ['GPT-6-Astra · Same observations plus 32 interventional samples per target',[['Skeleton F₁',74.17],['Directed-edge F₁',54.13],['Orientation accuracy',73.93,1]],
  'Orientation accuracy rises from 49.13% to 73.93% while skeleton F₁ barely changes. Interventions mainly help identify which variable causes which.','Paper §6.2 · Table 3b · Orientation uses true adjacencies recovered in both conditions.']]],
  ['When do variable names help?', ['Five reference graphs','Child example'],
  [['GPT-6-Astra · Mean directed-edge F₁',[['Original · metadata',66.49],['Anonymous · tables',72.37],['Original · tables',83.81,1]],
@@ -316,7 +338,7 @@ function inspectScore(i,j){
 function drawFigure(mode){
  fixed=mode;
  $('paperMode').setAttribute('aria-pressed',!mode);$('fixedMode').setAttribute('aria-pressed',mode);
- $('protocol').textContent=mode?'The fixed budget is 500 observations and 32 interventions per target for every method. LLM context overflows score zero, as in the Overall ranking.':'The paper reduces LLM sample budgets on ten large graphs and excludes context overflows (CTX). Data-only methods use 500 observations and 32 interventions per target.';
+ $('protocol').textContent=mode?'The fixed budget is 500 observations and 32 interventional samples per target for every method. LLM context overflows score zero, as in the Overall ranking.':'The paper reduces LLM sample budgets on ten large graphs and excludes context overflows (CTX). Data-only methods use 500 observations and 32 interventions per target.';
  const plot=$('sizeplot');plot.replaceChildren();groupHeads.length=0;dotKeys.length=0;
  element('div',plot,'','Directed-edge F₁ (%)');
  bins.forEach((title,j)=>{
@@ -438,19 +460,43 @@ function asiaDiagram(id,t,b){
  const desc=[['',a+' to '+c,c+' to '+a][t],['',bLabel+' to '+c,c+' to '+bLabel][b]].filter(Boolean).join(', ')||'No edges';
  $(id).innerHTML='<svg viewBox="0 0 200 132" role="img" aria-label="'+desc+'"><defs><marker id="'+id+'Tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#116d93"/></marker></defs>'+edge(36,t)+edge(164,b)+node(36,25,a)+node(164,25,bLabel)+node(100,103,c)+'</svg>';
 }
-const asiaModes=['asiaNames','asiaMeta','asiaTables'];
 const typeKeys=['categoricalExample','mixedExample','continuousExample'];
-let example, evidenceIndex=2;
+let example, addingRows=true;
+function compareEvidence(rowsMode){
+ addingRows=rowsMode;
+ $('pairQuestion').textContent=addingRows?"What changes when we add sample rows?":"What changes when we add metadata?";
+ $('addRows').setAttribute('aria-pressed',String(addingRows));
+ $('addMeta').setAttribute('aria-pressed',String(!addingRows));
+ const {nodes,title,rows,meta,results}=example, labels=example.labels||nodes, names=example.names||nodes;
+ $('exampleTitle').textContent=title+' · '+(addingRows?'Effect of sample rows':'Effect of metadata');
+ $('compareRule').textContent=addingRows?
+ 'Both prompts include the same metadata. Only the second includes observations and samples with known intervention targets.':
+ 'Neither prompt includes sample rows. The second adds variable types, encodings and the intervention protocol.';
+ $('beforeTitle').textContent=addingRows?'Metadata only':'Names only';
+ $('afterTitle').textContent=addingRows?'Metadata + tables':'Metadata only';
+ const shared='<div class="asiaNames">'+names.map(n=>'<span>'+n+'</span>').join('')+'</div>'+
+   (addingRows?'<div class="sharedMeta">'+meta+'</div>':'');
+ const table='<div class="sampleGrid"><b>Sample</b>'+labels.map(n=>'<b>'+n+'</b>').join('')+
+   rows.map((row,j)=>'<span>'+(j?'Intervene on '+labels[0]:'Observed')+'</span>'+
+     row.map(v=>'<span>'+v+'</span>').join('')).join('')+'</div>';
+ $('beforePrompt').innerHTML=shared+'<div class="absent">'+(addingRows?'No sample rows':'No metadata')+'</div>';
+ $('afterPrompt').innerHTML=shared+'<div class="added">'+(addingRows?table:meta)+'</div>';
+ const i=addingRows?1:0;
+ const pct=x=>(100*x).toFixed(2)+'%';
+ $('pairResults').innerHTML='<h3>'+title+' · Full graph'+(addingRows?' · Tables contain 500 observations and 32 interventional samples per target':'')+'</h3>'+
+  '<div class="pairGrid"><b>Model</b><b>'+$('beforeTitle').textContent+'</b><b>'+$('afterTitle').textContent+'</b><b>Change</b>'+
+  Object.entries(results).map(([model,scores])=>{
+   const a=scores[i],b=scores[i+1],diff=(b-a)*100;
+   return '<strong>'+model+'</strong><span>'+pct(a)+'</span><span>'+pct(b)+'</span><strong class="'+(diff<0?'loss':'gain')+'">'+(diff>0?'+':'')+diff.toFixed(2)+' pp</strong>';
+  }).join('')+'</div>';
+}
+$('addRows').onclick=()=>compareEvidence(true);
+$('addMeta').onclick=()=>compareEvidence(false);
 function chooseExample(i){
  example=excerpts.examples[i];
  typeKeys.forEach((key,j)=>$(key).setAttribute('aria-pressed',String(i===j)));
- const {nodes,title,rows}=example, labels=example.labels||nodes, names=example.names||nodes;
- $('exampleTitle').textContent=title+' · Three-variable excerpt';
- $('exampleNames').innerHTML=names.map(n=>'<span>'+n+'</span>').join('');
- $('asiaMetaText').innerHTML=example.meta;
- $('asiaRows').innerHTML='<b>Sample</b>'+labels.map(n=>'<b>'+n+'</b>').join('')+
-   rows.map((row,j)=>'<span>'+(j?'Intervene on '+labels[0]:'Observed')+'</span>'+
-     row.map(v=>'<span>'+v+'</span>').join('')).join('');
+ const {nodes}=example, labels=example.labels||nodes, names=example.names||nodes;
+ compareEvidence(addingRows);
  ['asiaT','asiaB'].forEach((key,j)=>{
    const select=$(key), a=labels[j], b=labels[2], prev=select.selectedIndex;
    select.setAttribute('aria-label',names[j]+' and '+names[2]);
@@ -458,17 +504,10 @@ function chooseExample(i){
    select.selectedIndex=prev>=0?prev:1;
  });
  asiaDiagram('asiaTruth',0,1);
- asiaEvidence(evidenceIndex);
+
  asiaScore();
 }
 typeKeys.forEach((key,i)=>$(key).onclick=()=>chooseExample(i));
-function asiaEvidence(i){
- evidenceIndex=i;
- asiaModes.forEach((key,j)=>$(key).setAttribute('aria-pressed',String(i===j)));
- $('asiaMetaText').hidden=i===0;
- $('asiaRows').hidden=i!==2;
- $('asiaNote').textContent=['Only the ordered variable names are visible.','The predictor sees how to interpret values, without sample rows.','The second sample identifies '+(example.names||example.nodes)[0]+' as the intervention target.'][i];
-}
 function asiaScore(){
  const t=$('asiaT').selectedIndex,b=$('asiaB').selectedIndex;
  asiaDiagram('asiaGuess',t,b);
@@ -482,9 +521,8 @@ function asiaScore(){
  ['The prediction misses '+correct+'.',correct+' is correct.',child+' → '+right+' connects the right pair. Only skeleton F₁ credits the reversed edge.'][b]+
  (result.shd?' SHD counts the edits needed to match the model.':' The graphs match exactly.');
 }
-asiaModes.forEach((key,i)=>$(key).onclick=()=>asiaEvidence(i));
 $('asiaT').onchange=$('asiaB').onchange=asiaScore;
-$('asiaReset').onclick=()=>{asiaEvidence(2);$('asiaT').selectedIndex=$('asiaB').selectedIndex=1;asiaScore()};
-chooseExample(0);
+$('asiaReset').onclick=()=>{$('asiaT').selectedIndex=$('asiaB').selectedIndex=1;asiaScore()};
+chooseExample(1);
 $('asiaReset').onclick();
 </script></body></html>

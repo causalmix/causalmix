@@ -44,10 +44,8 @@ ENCO means use completed fits only. Only complete coverage qualifies for bold.
 Figure 2 (`#figure2`) uses Asia (categorical), Healthcare (mixed), and
 MAGIC-IRRI (continuous). The build verifies variable types and edges
 against v1. Two illustrative rows per example show the different value
-formats. Switching examples preserves the prediction because the three
-excerpts have the same graph structure. Reset restores the starting
-prediction and tables for the selected example. Switch the
-prompt condition to inspect the available evidence. Edit either predicted
-edge to compare directed and skeleton F₁ and structural Hamming distance.
-The build precomputes the nine possible scores with the package scorer.
-Changing prompts runs no inference and leaves the prediction unchanged.
+formats. Compare metadata only with metadata + tables, or names only
+with metadata only. The paired scores in build.py are full-graph means
+over three responses per condition from the paper's reported conditions.
+Differences are computed before rounding. The expandable scoring exercise
+uses the shared three-variable topology and never changes these results.
