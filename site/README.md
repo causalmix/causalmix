@@ -41,7 +41,12 @@ and count. LLM entries append the fixed-budget mean and count. Missing
 paper means are null. The fixed view assigns zero to context overflows.
 ENCO means use completed fits only. Only complete coverage qualifies for bold.
 
-Figure 2 (`#figure2`) reproduces the illustrative Asia excerpt. Switch the
+Figure 2 (`#figure2`) uses Asia (categorical), Healthcare (mixed), and
+MAGIC-IRRI (continuous). The build verifies variable types and edges
+against v1. Two illustrative rows per example show the different value
+formats. Switching examples preserves the prediction because the three
+excerpts have the same graph structure. Reset restores the starting
+prediction and tables for the selected example. Switch the
 prompt condition to inspect the available evidence. Edit either predicted
 edge to compare directed and skeleton F₁ and structural Hamming distance.
 The build precomputes the nine possible scores with the package scorer.

@@ -25,9 +25,35 @@ def toy():
     return dict(names=NODES, edges=EDGES, metrics=metrics)
 
 
-def asia_scores():
-    """Figure 2 pairs, each absent, forward or reversed in the prediction."""
-    nodes = ['Tuberculosis', 'Bronchitis', 'Dyspnea']
+def figure2(root):
+    """Verify the three excerpts against v1. Sample values are illustrative."""
+    examples = [
+        dict(graph='asia', title='Asia', nodes=['tub', 'bronc', 'dysp'],
+             names=['Tuberculosis', 'Bronchitis', 'Dyspnea'], labels=['T', 'B', 'D'],
+             types=['categorical'] * 3, meta='Binary variables · 0 = yes, 1 = no',
+             rows=[[0, 1, 1], [1, 0, 1]]),
+        dict(graph='healthcare', title='Healthcare', nodes=['C', 'H', 'D'],
+             types=['categorical', 'categorical', 'continuous'],
+             meta='C: 0 = none, 1 = mild, 2 = severe<br>H: 0 = none, 1 = any · D: continuous',
+             rows=[[1, 0, 0.74], [2, 1, 2.36]]),
+        dict(graph='magic-irri', title='MAGIC-IRRI', nodes=['AMY', 'FT', 'HT'],
+             types=['continuous'] * 3, meta='All three variables take continuous values.',
+             rows=[[21.52, 93.14, 98.07], [18.34, 91.78, 95.61]])
+    ]
+    for example in examples:
+        nodes = example['nodes']
+        graph = example['graph'] + '.json'
+        target = json.loads((root/'targets'/graph).read_text())
+        metadata = json.loads((root/'metadata'/graph).read_text())
+        excerpt = [e for e in target['directed_edges'] if set(e) <= set(nodes)]
+        if excerpt != [nodes[1:]] or [metadata['metadata']['variable_types'][v] for v in nodes] != example['types']:
+            raise ValueError('Unexpected Figure 2 excerpt for ' + graph)
+    return dict(examples=examples, scores=list(excerpt_scores()))
+
+
+def excerpt_scores():
+    """Each excerpt has the same topology, so the nine scores are shared."""
+    nodes = ['left', 'right', 'child']
     target = dict(nodes=nodes, directed_edges=[nodes[1:]])
     for t in range(3):
         for b in range(3):
@@ -111,5 +137,5 @@ if __name__=='__main__':
         weighted = sum(g[-2]*n for g,n in zip(groups,weights))/sum(weights)
         if abs(ref[1]-weighted)>1e-9 or sum(g[-1] for g in groups)!=ref[-1]:
             raise ValueError('Figure 1 fixed-budget mismatch for '+row['name'])
-    payload = json.dumps(dict(asia=list(asia_scores()),toy=toy(),boards=boards,figure=figure),allow_nan=False).replace('<',r'\u003c')
+    payload = json.dumps(dict(excerpts=figure2(Path(sys.argv[1])),toy=toy(),boards=boards,figure=figure),allow_nan=False).replace('<',r'\u003c')
     Path(sys.argv[2]).write_text((HERE/'page.template').read_text().replace('__PAYLOAD__',payload))
